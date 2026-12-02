@@ -37,7 +37,11 @@ function checkJs(directory){
     }
   }
 }
-for(const folder of ['src','public/js','scripts','tests'])checkJs(path.join(root,folder));
+for(const folder of ['src','public/js','scripts']) checkJs(path.join(root,folder));
+// Test files are optional in the deployed repository. Validate them when present,
+// without failing production builds when the tests/ directory is omitted.
+const testsDir = path.join(root,'tests');
+if (fs.existsSync(testsDir) && fs.statSync(testsDir).isDirectory()) checkJs(testsDir);
 const entryResult=spawnSync(process.execPath,['--check',path.join(root,'server.js')],{encoding:'utf8'});
 if(entryResult.status!==0){console.error(entryResult.stderr);process.exit(1);}
 console.log(`Build verification passed: ${checked+1} JavaScript files and ${required.length} required project files. No compilation needed.`);
