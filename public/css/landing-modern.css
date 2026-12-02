@@ -1,0 +1,24 @@
+/* v8 · Unified modern look across the landing, program catalog, and PESO form. */
+.landing-page{background:#edf6fb}
+.landing-shell{background-image:radial-gradient(#bdcfdf 1px,transparent 1px);background-size:22px 22px}
+.hero{border:1px solid #c2dfed;border-radius:clamp(18px,2.3vw,28px);background:linear-gradient(130deg,#c3ecff 0%,#a8ddf9 46%,#78c8ed 100%);box-shadow:0 18px 42px #215b7e22}
+.hero::before{background:radial-gradient(circle at 15% 90%,#ffffff7a,transparent 40%),radial-gradient(circle at 94% 13%,#ffffff86,transparent 45%)}
+.hero__flash{display:none}
+.hero__dots{opacity:.42}
+.hero__header-tag{border:1px solid #ffffffa6;box-shadow:0 5px 17px #1a689f15;background:#ffffffb6;color:#204662}
+.hero__eyebrow{border:1px solid #ffffffb9;box-shadow:none;background:#ffffffb3;color:#1c526c}
+.hero h1{color:#15364e;letter-spacing:.003em}
+.hero h1 em{color:#095487;text-shadow:none}
+.hero__description{color:#37657e}
+.hero__cta{border:0;border-radius:16px;background:#1cc94b;color:#092b22;box-shadow:0 13px 23px #157b5226;transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+.hero__cta:hover{background:#40df65;box-shadow:0 16px 26px #157b5230;transform:translateY(-3px)}
+.hero__cta:active{transform:translateY(1px);box-shadow:0 7px 16px #157b521c}
+.showcase__burst{border:0;filter:none;opacity:.65;background:#fdf5cc}
+.showcase__halo{border:1px dashed #3696c96b}
+.showcase__card{border:3px solid #fff;border-radius:17px;box-shadow:0 14px 25px #184b6c40,0 2px 5px #0d466a20}
+.showcase__sticker{border:2px solid #fff;box-shadow:0 9px 18px #23496735;background:#fff3a0;color:#244b66}
+.showcase__caption{border:1px solid #dcebf3;border-radius:11px;box-shadow:0 10px 25px #21476320;color:#244560}
+.hero__footer{border-top:1px solid #ffffff88;background:#ffffffa8}
+.hero__quick-facts strong{color:#145d83}
+.hero__fact-divider{background:#69a6be}
+@media(max-width:760px){.hero{border:1px solid #b7deec;box-shadow:0 9px 26px #17466320}.hero__cta{border-radius:15px}.hero__eyebrow{font-size:10px}}
