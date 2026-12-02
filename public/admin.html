@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#8bd0fa">
+  <title>PESO Staff Dashboard | TUPAD Rosario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/admin.js" defer></script>
+</head>
+<body class="staff-page">
+  <header class="staff-header">
+    <div class="staff-brand"><img src="/img/rosario-seal.png" alt="Rosario municipal seal"><span><strong>ROSARIO PESO</strong><small>TUPAD STAFF PORTAL</small></span></div>
+    <div class="staff-session"><span id="staff-current" aria-live="polite"></span><button id="staff-logout" type="button" hidden>Sign out</button><a href="/" class="back-site">Public website</a></div>
+  </header>
+  <main class="staff-main">
+    <section id="staff-login-section" class="staff-login">
+      <h1>Authorized PESO staff</h1>
+      <p>Sign in to review applicant records. Staff access is logged.</p>
+      <form id="staff-login-form">
+        <label>Username<input name="username" autocomplete="username" required maxlength="40"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12"></label>
+        <button type="submit" class="staff-primary">Sign in securely</button>
+      </form>
+      <p id="staff-login-message" role="alert"></p>
+    </section>
+    <section id="staff-dashboard" hidden>
+      <div class="staff-intro"><div><h1>Application Overview</h1><p>Private review workspace — submission is not an approval or guarantee of benefits.</p></div><div class="staff-actions"><button id="staff-refresh" type="button">Refresh</button><button id="staff-sync" type="button" hidden>Sync Google Sheets</button><button id="staff-export" type="button" hidden>Export CSV</button></div></div>
+      <div class="staff-stats" id="staff-stats" aria-label="Application summary"></div>
+      <div class="staff-charts"><section class="staff-surface"><h2>Applications by program</h2><div id="program-chart"></div></section><section class="staff-surface"><h2>Applications by barangay</h2><div id="barangay-chart"></div></section></div>
+      <section class="staff-surface">
+        <div class="staff-subhead"><h2>Applications</h2><span id="staff-list-count" aria-live="polite"></span></div>
+        <form id="staff-filter-form" class="staff-filters">
+          <label>Search by name or reference<input name="q" placeholder="Applicant or reference number" maxlength="100"></label>
+          <label>Program<select name="program"><option value="">All programs</option><option value="skillpass">SkillPass</option><option value="tropa">Tropa Negosyo Trabaho</option><option value="sagip">Sagip-Trabaho</option><option value="kahanap">KaHanap</option><option value="match">Match Fund-LGU</option><option value="tulong">Tulong-Aral</option><option value="dagat">Trabahong-Dagat</option></select></label>
+          <label>Review status<select name="status"><option value="">All statuses</option><option value="for_review">For Review</option><option value="duplicate_review">Possible Duplicate</option><option value="verified">Verified</option><option value="needs_clarification">Needs Clarification</option><option value="declined">Declined</option><option value="rejected_duplicate">Rejected Duplicate</option></select></label>
+          <button class="staff-primary" type="submit">Filter</button>
+        </form>
+        <div class="staff-table-scroll"><table class="staff-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Program</th><th>Barangay</th><th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody id="staff-rows"></tbody></table></div>
+        <div class="staff-pagination"><button id="staff-previous" type="button">Previous</button><span id="staff-page-number">Page 1</span><button id="staff-next" type="button">Next</button></div>
+      </section>
+      <section class="staff-surface" id="staff-audit-section" hidden><h2>Recent staff activity</h2><div class="staff-table-scroll"><table class="staff-table"><thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead><tbody id="staff-audit-rows"></tbody></table></div></section>
+    </section>
+  </main>
+  <dialog id="staff-detail-dialog" class="staff-dialog" aria-labelledby="staff-detail-title">
+    <div class="staff-dialog-header"><div><h2 id="staff-detail-title">Applicant record</h2><small id="staff-detail-reference"></small></div><button id="staff-detail-close" type="button" aria-label="Close application details">✕</button></div>
+    <div id="staff-detail-body"></div>
+    <form id="staff-status-form"><h3>Update PESO review status</h3><label>Review result<select name="status" required><option value="for_review">For Review</option><option value="duplicate_review">Possible Duplicate — Needs Review</option><option value="verified">Verified</option><option value="needs_clarification">Needs Clarification</option><option value="declined">Declined</option><option value="rejected_duplicate" data-admin-only="true">Rejected Duplicate</option></select></label><label>Internal reason (optional)<textarea name="note" rows="2" maxlength="300" placeholder="Reason for this review decision"></textarea></label><button type="submit" class="staff-primary">Save review decision</button></form>
+  </dialog>
+  <p class="staff-toast" id="staff-message" role="status" aria-live="polite"></p>
+</body>
+</html>
