@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8bd0fa">
+  <meta name="description" content="TUPAD applicant registration form for Rosario PESO.">
+  <title>Applicant Registration | TUPAD – Rosario PESO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/registration.css">
+  <script src="/js/registration.js" defer></script>
+</head>
+<body class="registration-page">
+  <header class="registration-header">
+    <a class="back-link" href="/programs.html" aria-label="Back to program selection">← <span>Programs</span></a>
+    <div class="program-ribbon"><h1 id="selected-program-title">TUPAD APPLICATION</h1></div>
+    <div class="header-actions">
+      <span class="save-status" id="save-status" role="status" aria-live="polite">Draft not saved yet</span>
+      <button class="new-app-button" id="new-application" type="button">Start new applicant</button>
+    </div>
+  </header>
+
+  <main class="registration-main">
+    <nav class="stepper" aria-label="Application form pages">
+      <button class="stepper-step is-active" type="button" data-step-jump="0"><span>1</span><b>Personal</b></button>
+      <i aria-hidden="true"></i>
+      <button class="stepper-step" type="button" data-step-jump="1"><span>2</span><b>Preferences</b></button>
+      <i aria-hidden="true"></i>
+      <button class="stepper-step" type="button" data-step-jump="2"><span>3</span><b>Education</b></button>
+      <i aria-hidden="true"></i>
+      <button class="stepper-step" type="button" data-step-jump="3"><span>4</span><b>Experience & Submit</b></button>
+    </nav>
+
+    <form id="tupad-application" autocomplete="on" novalidate>
+      <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <section class="form-page is-active" data-page="0" aria-labelledby="page-one-title">
+        <div class="form-panel">
+          <h2 class="section-title" id="page-one-title">I. Personal Information</h2>
+          <div class="field-grid field-grid--four">
+            <label class="field"><span>Surname <em>*</em></span><input name="surname" required maxlength="80" autocomplete="family-name"></label>
+            <label class="field"><span>First Name <em>*</em></span><input name="firstName" required maxlength="80" autocomplete="given-name"></label>
+            <label class="field"><span>Middle Name</span><input name="middleName" maxlength="80" autocomplete="additional-name"></label>
+            <label class="field"><span>Suffix (ex: Jr. / Sr. / III)</span><input name="suffix" maxlength="20"></label>
+
+            <label class="field"><span>Date of Birth <em>*</em></span><input type="date" name="dateOfBirth" required autocomplete="bday"></label>
+            <label class="field"><span>Place of Birth</span><input name="placeOfBirth" maxlength="120"></label>
+            <label class="field"><span>Religion</span><select name="religion"><option value="">Select religion</option><option>Roman Catholic</option><option>Christian</option><option>Islam</option><option>INC</option><option>Others</option><option>Prefer not to say</option></select></label>
+            <label class="field"><span>Gender</span><select name="gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></label>
+
+            <label class="field"><span>Civil Status</span><select name="civilStatus"><option value="">Select status</option><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option><option>Annulled</option></select></label>
+            <label class="field"><span>Height (cm)</span><input name="heightCm" inputmode="decimal" type="number" min="50" max="250" step="0.1"></label>
+            <label class="field"><span>Email Address</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+            <label class="field"><span>Contact Number <em>*</em></span><input name="contactNumber" type="tel" required maxlength="25" autocomplete="tel" inputmode="tel" pattern="[+0-9() .\-]{7,25}" title="Enter a valid contact number (at least 7 digits or standard phone number format)" placeholder="09XX XXX XXXX"></label>
+
+            <label class="field"><span>TIN</span><input name="tin" maxlength="30"></label>
+            <label class="field"><span>GSIS / SSS ID No.</span><input name="gsisSssId" maxlength="40"></label>
+            <label class="field"><span>PAG-IBIG No.</span><input name="pagibigNo" maxlength="40"></label>
+            <label class="field"><span>PHILHEALTH No.</span><input name="philhealthNo" maxlength="40"></label>
+          </div>
+
+          <div class="subsection-label">Present Address</div>
+          <div class="field-grid field-grid--four address-grid">
+            <label class="field"><span>House No. / Street / Village</span><input name="addressStreet" autocomplete="address-line1"></label>
+            <label class="field"><span>Barangay</span><input name="barangay" autocomplete="address-level3"></label>
+            <label class="field"><span>Municipality / City</span><input name="municipalityCity" value="Rosario" autocomplete="address-level2"></label>
+            <label class="field"><span>Province</span><input name="province" value="La Union" autocomplete="address-level1"></label>
+          </div>
+
+          <div class="subsection-label">Employment Status</div>
+          <div class="employment-grid">
+            <fieldset class="choice-panel">
+              <legend>Choose one <em>*</em></legend>
+              <div class="choice-row choice-row--large">
+                <label class="check-line"><input type="radio" name="employmentStatus" value="Employed" required><span>Employed</span></label>
+              </div>
+              <div class="choice-options" id="employed-details" aria-disabled="true">
+                <label class="check-line"><input type="checkbox" name="employmentDetails" value="Wage" disabled><span>Wage</span></label>
+                <label class="check-line"><input type="checkbox" name="employmentDetails" value="Self Employed" disabled><span>Self Employed</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="choice-panel">
+              <legend> </legend>
+              <div class="choice-row choice-row--large">
+                <label class="check-line"><input type="radio" name="employmentStatus" value="Unemployed"><span>Unemployed</span></label>
+              </div>
+              <div class="choice-options choice-options--columns" id="unemployed-details" aria-disabled="true">
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="New Entrant / Fresh Graduate" disabled><span>New Entrant / Fresh Graduate</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Finished Contract" disabled><span>Finished Contract</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Resigned" disabled><span>Resigned</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Retired" disabled><span>Retired</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Terminated / Laid-off (local)" disabled><span>Terminated / Laid-off (local)</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Terminated / Laid-off (abroad)" disabled><span>Terminated / Laid-off (abroad)</span></label>
+                <label class="check-line"><input type="checkbox" name="unemploymentReasons" value="Others" disabled><span>Others</span></label>
+              </div>
+              <div class="conditional-fields" id="abroad-country-wrap" hidden><label class="field"><span>Specify country</span><input name="unemploymentCountry" disabled></label></div>
+              <div class="conditional-fields" id="unemployment-other-wrap" hidden><label class="field"><span>Others, specify</span><input name="unemploymentOther" disabled></label></div>
+            </fieldset>
+          </div>
+
+          <div class="question-strip">
+            <div class="question-item"><span>Are you actively looking for work?</span><label><input type="radio" name="activelyLooking" value="Yes"> Yes</label><label><input type="radio" name="activelyLooking" value="No"> No</label></div>
+            <div class="question-item"><span>How long have you been looking for?</span><input class="inline-input" name="lookingDuration" aria-label="How long have you been looking for work?"></div>
+            <div class="question-item"><span>Are you a 4Ps beneficiary?</span><label><input type="radio" name="fourPsBeneficiary" value="Yes"> Yes</label><label><input type="radio" name="fourPsBeneficiary" value="No"> No</label></div>
+            <div class="question-item"><span>If no, when?</span><input class="inline-input" name="fourPsWhen" aria-label="If no, when were you a 4Ps beneficiary?"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-page" data-page="1" aria-labelledby="page-two-title" hidden>
+        <div class="form-panel">
+          <h2 class="section-title" id="page-two-title">II. Job Preference</h2>
+          <div class="job-preference-grid">
+            <div class="preference-column">
+              <h3>Preferred Occupation</h3>
+              <label class="number-field"><b>1.</b><input name="preferredOccupation1" maxlength="100"></label>
+              <label class="number-field"><b>2.</b><input name="preferredOccupation2" maxlength="100"></label>
+              <label class="number-field"><b>3.</b><input name="preferredOccupation3" maxlength="100"></label>
+              <label class="number-field"><b>4.</b><input name="preferredOccupation4" maxlength="100"></label>
+            </div>
+            <div class="preference-column">
+              <h3><label class="check-line"><input type="checkbox" name="jobLocation" value="Local"><span>Local</span></label></h3>
+              <p class="field-note">Specify cities / municipalities below</p>
+              <label class="number-field"><b>1.</b><input name="localPlace1" maxlength="100"></label>
+              <label class="number-field"><b>2.</b><input name="localPlace2" maxlength="100"></label>
+              <label class="number-field"><b>3.</b><input name="localPlace3" maxlength="100"></label>
+            </div>
+            <div class="preference-column">
+              <h3><label class="check-line"><input type="checkbox" name="jobLocation" value="Overseas"><span>Overseas</span></label></h3>
+              <p class="field-note">Specify country below</p>
+              <label class="number-field"><b>1.</b><input name="overseasCountry1" maxlength="100"></label>
+              <label class="number-field"><b>2.</b><input name="overseasCountry2" maxlength="100"></label>
+              <label class="number-field"><b>3.</b><input name="overseasCountry3" maxlength="100"></label>
+            </div>
+          </div>
+          <div class="field-grid field-grid--three compact-fields">
+            <label class="field"><span>Expected salary (range)</span><input name="expectedSalary" placeholder="e.g. ₱15,000–₱20,000"></label>
+            <label class="field"><span>Passport No.</span><input name="passportNumber" maxlength="40"></label>
+            <label class="field"><span>Expiry Date</span><input type="date" name="passportExpiry"></label>
+          </div>
+
+          <h2 class="section-title section-title--spaced">III. Language / Dialect Proficiency</h2>
+          <p class="table-scroll-hint" aria-hidden="true">⇆ Swipe sideways to view the entire table</p>
+          <div class="table-wrap">
+            <table class="form-table language-table">
+              <thead><tr><th>(check if applicable)</th><th>READ</th><th>WRITE</th><th>SPEAK</th><th>UNDERSTAND</th></tr></thead>
+              <tbody>
+                <tr><th>English</th><td><input type="checkbox" name="language_english" value="Read" aria-label="English read"></td><td><input type="checkbox" name="language_english" value="Write" aria-label="English write"></td><td><input type="checkbox" name="language_english" value="Speak" aria-label="English speak"></td><td><input type="checkbox" name="language_english" value="Understand" aria-label="English understand"></td></tr>
+                <tr><th>Filipino</th><td><input type="checkbox" name="language_filipino" value="Read" aria-label="Filipino read"></td><td><input type="checkbox" name="language_filipino" value="Write" aria-label="Filipino write"></td><td><input type="checkbox" name="language_filipino" value="Speak" aria-label="Filipino speak"></td><td><input type="checkbox" name="language_filipino" value="Understand" aria-label="Filipino understand"></td></tr>
+                <tr><th><label class="other-language">Others: <input name="otherLanguage" aria-label="Other language"></label></th><td><input type="checkbox" name="language_other" value="Read" aria-label="Other language read"></td><td><input type="checkbox" name="language_other" value="Write" aria-label="Other language write"></td><td><input type="checkbox" name="language_other" value="Speak" aria-label="Other language speak"></td><td><input type="checkbox" name="language_other" value="Understand" aria-label="Other language understand"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-page" data-page="2" aria-labelledby="page-three-title" hidden>
+        <div class="form-panel">
+          <h2 class="section-title" id="page-three-title">IV. Educational Background</h2>
+          <p class="table-scroll-hint" aria-hidden="true">⇆ Swipe sideways to view the entire table</p>
+          <div class="table-wrap">
+            <table class="form-table education-table">
+              <thead><tr><th></th><th>School</th><th>Course</th><th>Year Graduated</th><th colspan="2">If Undergraduate</th><th>Awards Received</th></tr><tr class="subhead"><th></th><th></th><th></th><th></th><th>What Level?</th><th>Year Last Attended</th><th></th></tr></thead>
+              <tbody id="education-rows"></tbody>
+            </table>
+          </div>
+
+          <h2 class="section-title section-title--spaced">V. Technical / Vocational and Other Training <small>(Include courses taken as part of college education)</small></h2>
+          <p class="table-scroll-hint" aria-hidden="true">⇆ Swipe sideways to view the entire table</p>
+          <div class="table-wrap">
+            <table class="form-table training-table">
+              <thead><tr><th>No.</th><th>Training / Vocational Course</th><th>Duration<br><small>(mm/dd/yy to mm/dd/yy)</small></th><th>Training Institution</th><th>Certificates Received<br><small>(NC I, NC II, NC III, NC IV, etc.)</small></th></tr></thead>
+              <tbody id="training-rows"></tbody>
+            </table>
+          </div>
+
+          <h2 class="section-title section-title--spaced">VI. Eligibility / Professional License</h2>
+          <p class="table-scroll-hint" aria-hidden="true">⇆ Swipe sideways to view the entire table</p>
+          <div class="table-wrap">
+            <table class="form-table license-table">
+              <thead><tr><th colspan="3">Eligibility (Civil Service)</th><th colspan="2">Professional License (PRC)</th></tr><tr><th>Eligibility / Title</th><th>Rating</th><th>Date of Examination</th><th>Professional License</th><th>Valid Until</th></tr></thead>
+              <tbody id="license-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-page" data-page="3" aria-labelledby="page-four-title" hidden>
+        <div class="form-panel">
+          <h2 class="section-title" id="page-four-title">VII. Work Experience <small>(Limit 10 years period, start with the most recent employment)</small></h2>
+          <p class="table-scroll-hint" aria-hidden="true">⇆ Swipe sideways to view the entire table</p>
+          <div class="table-wrap">
+            <table class="form-table experience-table">
+              <thead><tr><th>Company Name</th><th>Address<br><small>(City / Municipality)</small></th><th>Position</th><th>Inclusive Dates<br><small>(mm/yyyy to mm/yyyy)</small></th><th>Status<br><small>(Permanent, Contractual, Part-Time, etc.)</small></th></tr></thead>
+              <tbody id="experience-rows"></tbody>
+            </table>
+          </div>
+
+          <h2 class="section-title section-title--spaced">VIII. Other Skills Acquired without Formal Training</h2>
+          <div class="skills-grid" id="skills-grid">
+            <label><input type="checkbox" name="skills" value="Auto Mechanic"> Auto Mechanic</label>
+            <label><input type="checkbox" name="skills" value="Domestic Chores"> Domestic Chores</label>
+            <label><input type="checkbox" name="skills" value="Gardening"> Gardening</label>
+            <label><input type="checkbox" name="skills" value="Photography"> Photography</label>
+            <label><input type="checkbox" name="skills" value="Tailoring"> Tailoring</label>
+            <label><input type="checkbox" name="skills" value="Beautician"> Beautician</label>
+            <label><input type="checkbox" name="skills" value="Driver"> Driver</label>
+            <label><input type="checkbox" name="skills" value="Masonry"> Masonry</label>
+            <label><input type="checkbox" name="skills" value="Plumbing"> Plumbing</label>
+            <label><input type="checkbox" name="skills" value="Others"> Others</label>
+            <label><input type="checkbox" name="skills" value="Carpentry Work"> Carpentry Work</label>
+            <label><input type="checkbox" name="skills" value="Electrician"> Electrician</label>
+            <label><input type="checkbox" name="skills" value="Painter / Artist"> Painter / Artist</label>
+            <label><input type="checkbox" name="skills" value="Sewing Dresses"> Sewing Dresses</label>
+            <label><input type="checkbox" name="skills" value="Computer Literate"> Computer Literate</label>
+            <label><input type="checkbox" name="skills" value="Embroidery"> Embroidery</label>
+            <label><input type="checkbox" name="skills" value="Painting Jobs"> Painting Jobs</label>
+            <label><input type="checkbox" name="skills" value="Stenography"> Stenography</label>
+          </div>
+          <div class="field-grid field-grid--two skills-other">
+            <label class="field"><span>Other skill, specify (1)</span><input name="otherSkill1" maxlength="120"></label>
+            <label class="field"><span>Other skill, specify (2)</span><input name="otherSkill2" maxlength="120"></label>
+          </div>
+        </div>
+
+        <div class="certification-panel">
+          <h2>Certification / Authorization</h2>
+          <p>This is to certify that all data/information that I have provided in this form are true to the best of my knowledge. I also authorize the <strong>DOLE</strong> to include my profile in the <strong>PESO Employment Information System</strong>, which is a subsystem of the PhilJobNet. It is understood that my name shall be made available to employers who have access to the Registry. I am also aware the DOLE is not obliged to seek employment on my behalf.</p>
+          <div class="signature-row">
+            <div class="signature-block">
+              <span class="signature-label">Signature of Applicant <em>*</em></span>
+              <canvas id="signature-canvas" width="600" height="170" aria-label="Draw your signature here"></canvas>
+              <div class="signature-tools"><small>Sign using mouse, touch, or stylus.</small><button type="button" id="clear-signature">Clear signature</button></div>
+            </div>
+            <label class="field date-sign"><span>Date <em>*</em></span><input type="date" name="certificationDate" required></label>
+            <label class="certify-check"><input type="checkbox" name="certify" value="Yes" required><span>I certify that the information provided is true and correct, and I authorize the stated use of my information.</span></label>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-navigation">
+        <button type="button" class="nav-button nav-button--secondary" id="previous-page" disabled>← Previous</button>
+        <div class="nav-center"><span id="page-count">Page 1 of 4</span><span class="autosave-note">Draft auto-saves securely to the server. Only Submit sends your final application for review.</span></div>
+        <button type="button" class="nav-button nav-button--primary" id="next-page">Next page →</button>
+        <button type="submit" class="nav-button nav-button--submit" id="submit-application" hidden>Submit application</button>
+      </div>
+    </form>
+    <p class="privacy-note">Privacy reminder: this form collects sensitive personal information. Your draft is stored encrypted on the server. Access is limited to the session on this device. Read the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a> before submitting.</p>
+  </main>
+  <dialog id="application-review" class="application-review" aria-labelledby="review-title">
+    <h2 id="review-title">Review your application before submitting</h2>
+    <p>Check these details carefully. You may go back to correct any field. This is a receipt of submission, not an approval.</p>
+    <dl id="review-summary"></dl>
+    <div class="review-actions"><button id="edit-review" type="button">Edit application</button><button id="confirm-submit" type="button">Confirm &amp; Submit</button></div>
+  </dialog>
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="submission-overlay" id="submission-overlay" role="alertdialog" aria-modal="true" aria-label="Submitting application" hidden><div class="submission-box"><span class="spinner" aria-hidden="true"></span><strong>Submitting your application…</strong><p>Please keep this page open until the submission is confirmed.</p></div></div>
+</body>
+</html>
