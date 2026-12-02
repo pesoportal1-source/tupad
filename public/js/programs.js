@@ -62,9 +62,59 @@ if(guideButton&&guideDialog){
   document.getElementById('program-guidance-close').addEventListener('click',()=>guideDialog.close());
   guideDialog.addEventListener('click',event=>{if(event.target===guideDialog)guideDialog.close();});
 }
-const motionButton=document.getElementById('program-motion-button');
-if(motionButton){
-  let paused=false;try{paused=localStorage.getItem('tupadPauseMotion')==='1';}catch{}
-  const applyMotion=()=>{document.body.classList.toggle('motion-paused',paused);motionButton.textContent=paused?'Resume floating animation':'Pause floating animation';motionButton.setAttribute('aria-pressed',String(paused));};
-  applyMotion();motionButton.addEventListener('click',()=>{paused=!paused;applyMotion();try{localStorage.setItem('tupadPauseMotion',paused?'1':'0');}catch{}});
+// Searching and category browsing are purely client-side. All seven cards stay
+// in the document, and program identifiers / form links are unchanged.
+const searchInput = document.getElementById('program-search');
+const filterButtons = [...document.querySelectorAll('[data-program-filter]')];
+const programTiles = [...document.querySelectorAll('.program-tile')];
+const resultCount = document.getElementById('program-result-count');
+const emptyState = document.getElementById('program-empty');
+let activeCategory = 'all';
+function updateProgramResults() {
+  const needle = (searchInput?.value || '').trim().toLocaleLowerCase();
+  let visible = 0;
+  for (const tile of programTiles) {
+    const searchable = [tile.dataset.search, tile.querySelector('.back-desc')?.textContent || ''].join(' ').toLocaleLowerCase();
+    const matches = (activeCategory === 'all' || tile.dataset.category === activeCategory) && (!needle || searchable.includes(needle));
+    tile.hidden = !matches;
+    if (matches) visible++;
+  }
+  if (resultCount) resultCount.textContent = String(visible);
+  if (emptyState) emptyState.hidden = visible !== 0;
+}
+searchInput?.addEventListener('input', updateProgramResults);
+filterButtons.forEach((button) => button.addEventListener('click', () => {
+  activeCategory = button.dataset.programFilter;
+  filterButtons.forEach((item) => {
+    const selected = item === button;
+    item.classList.toggle('is-active', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
+  updateProgramResults();
+}));
+document.getElementById('program-reset')?.addEventListener('click', () => {
+  if (searchInput) searchInput.value = '';
+  filterButtons.find((button) => button.dataset.programFilter === 'all')?.click();
+  searchInput?.focus();
+});
+updateProgramResults();
+
+// Motion is OFF by default to avoid dizziness. Optional gentle movement can
+// be enabled explicitly, and respects the system's reduced-motion preference.
+const motionButton = document.getElementById('program-motion-button');
+if (motionButton) {
+  let enabled = false;
+  try { enabled = localStorage.getItem('tupadGentleMotion') === '1'; } catch {}
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) enabled = false;
+  const sync = () => {
+    document.body.classList.toggle('motion-enabled', enabled);
+    motionButton.textContent = enabled ? 'Pause gentle motion' : 'Enable gentle motion';
+    motionButton.setAttribute('aria-pressed', String(enabled));
+  };
+  sync();
+  motionButton.addEventListener('click', () => {
+    enabled = !enabled;
+    sync();
+    try { localStorage.setItem('tupadGentleMotion', enabled ? '1' : '0'); } catch {}
+  });
 }
