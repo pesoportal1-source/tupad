@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#ffffff" name="theme-color"/>
+<meta content="#123b5c" name="theme-color"/>
 <meta content="Explore the TUPAD program pathways and registration options for beneficiaries and applicants." name="description"/>
 <title>Program Selection | TUPAD – Rosario PESO</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -27,32 +27,50 @@
 <section aria-labelledby="program-heading" class="program-section" id="programs">
   <header class="program-hero">
     <div class="program-hero__copy">
-      <span class="program-hero__eyebrow"><span class="program-hero__pulse" aria-hidden="true"></span> REGISTRATION PORTAL • ROSARIO, LA UNION</span>
-      <h1 id="program-heading">Choose your <span>next pathway.</span></h1>
-      <p>Explore the seven TUPAD programs for <strong>disadvantaged/displaced workers</strong>. Flip a card to see the details, then select the program you want to apply for.</p>
-      <div class="program-hero__stats"><span><strong>07</strong> Program pathways</span><span><strong>04</strong> Registration pages</span></div>
+      <span class="program-hero__eyebrow"><span class="program-hero__pulse" aria-hidden="true"></span> ROSARIO PESO · TUPAD PROGRAM DIRECTORY</span>
+      <h1 id="program-heading">Explore possibilities.<br><span>Choose your pathway.</span></h1>
+      <p>Seven pathways designed to support <strong>disadvantaged/displaced workers</strong>. Discover what each program offers before completing your PESO registration.</p>
+      <div class="program-hero__stats"><span><strong>07</strong> Program pathways</span><span><strong>01</strong> Official PESO registration form</span></div>
+      <a class="program-hero__jump" href="#program-list">Browse the programs <span aria-hidden="true">↓</span></a>
     </div>
-    <aside class="program-hero__steps" aria-label="How to get started">
-      <span class="program-hero__steps-label">HOW IT WORKS</span>
-      <div><b>01</b><span>Explore program posters</span></div>
-      <div><b>02</b><span>Flip to read the details</span></div>
-      <div><b>03</b><span>Register using the PESO form</span></div>
+    <aside class="program-hero__steps" aria-label="Three steps to registration">
+      <div class="steps-intro"><span>YOUR NEXT STEP</span><strong>Find the program that fits your interests.</strong></div>
+      <ol>
+        <li><b>01</b><span><strong>Discover</strong><small>Browse the seven programs</small></span></li>
+        <li><b>02</b><span><strong>Explore</strong><small>Flip a poster to read more</small></span></li>
+        <li><b>03</b><span><strong>Apply</strong><small>Continue to the PESO form</small></span></li>
+      </ol>
+      <p>Registration is subject to PESO verification and program availability.</p>
     </aside>
   </header>
-  <div class="programs-toolbar">
-    <div><span class="programs-toolbar__kicker">FIND YOUR OPPORTUNITY</span><h2>Explore all programs</h2><p>Select a poster to learn more about each pathway.</p></div>
-    <div class="programs-toolbar__actions">
-      <button type="button" id="program-guidance-button">Program guidance <span aria-hidden="true">↗</span></button>
-      <button type="button" id="program-motion-button" aria-pressed="false">Pause floating animation</button>
-    </div>
-  </div>
-<div class="program-grid" aria-label="Seven TUPAD programs">
+  <div class="programs-workspace" id="program-list">
+    <aside class="programs-sidebar" aria-label="Program discovery tools">
+      <div class="sidebar-heading"><span class="sidebar-heading__mark" aria-hidden="true">✦</span><div><span class="sidebar-heading__eyebrow">PROGRAM FINDER</span><h2>Explore programs</h2></div></div>
+      <label class="program-search-label" for="program-search">Search by name or keyword</label>
+      <div class="program-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="program-search" type="search" autocomplete="off" placeholder="Search programs…" aria-controls="program-grid" /></div>
+      <p class="program-filter-label" id="program-filter-label">BROWSE BY AREA</p>
+      <div class="program-filters" role="group" aria-labelledby="program-filter-label">
+        <button type="button" class="is-active" data-program-filter="all" aria-pressed="true"><span aria-hidden="true">◉</span> All pathways <span class="filter-count">7</span></button>
+        <button type="button" data-program-filter="work" aria-pressed="false"><span aria-hidden="true">↗</span> Work & skills <span class="filter-count">3</span></button>
+        <button type="button" data-program-filter="enterprise" aria-pressed="false"><span aria-hidden="true">▦</span> Enterprise & LGU <span class="filter-count">2</span></button>
+        <button type="button" data-program-filter="community" aria-pressed="false"><span aria-hidden="true">✳</span> Education & coastal <span class="filter-count">2</span></button>
+      </div>
+      <div class="sidebar-help"><span class="sidebar-help__icon" aria-hidden="true">i</span><h3>Need help choosing?</h3><p>Read a quick overview of all seven programs. PESO will confirm actual eligibility and availability.</p><button type="button" id="program-guidance-button">Read program guidance <span aria-hidden="true">↗</span></button></div>
+      <a href="/privacy.html" class="sidebar-privacy">How applicant information is protected <span aria-hidden="true">↗</span></a>
+    </aside>
+    <div class="programs-results">
+      <div class="programs-toolbar">
+        <div><span class="programs-toolbar__kicker">THE PROGRAM COLLECTION</span><h2>Find your opportunity<span class="toolbar-star" aria-hidden="true">✳</span></h2><p>Tap any poster to turn it over and discover its details.</p></div>
+        <div class="programs-toolbar__actions"><span class="results-count" role="status" aria-live="polite"><strong id="program-result-count">7</strong> of 7 pathways</span><button type="button" id="program-motion-button" aria-pressed="false">Enable gentle motion</button></div>
+      </div>
+<div class="program-grid" id="program-grid" aria-label="Seven TUPAD programs">
 <!-- 1: SKILL PASS -->
+<div class="program-tile" data-category="work" data-search="skillpass skills & credentials">
 <article class="flip-card" data-program="skillpass">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about SkillPass" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="SkillPass program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/SKILLPASS.png" decoding="async" loading="lazy" src="/img/skillpass.webp"/>
+<img alt="SkillPass program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/SKILLPASS.png" decoding="async" loading="eager" src="/img/skillpass.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-skillpass" inert="">
@@ -66,12 +84,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 01</span><h3>SkillPass</h3><p>Skills & credentials</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 2: TROPA NEGOSYO TRABAHO -->
+<div class="program-tile" data-category="enterprise" data-search="tropa negosyo trabaho enterprise & livelihoods">
 <article class="flip-card" data-program="tropa">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about Tropa Negosyo Trabaho" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="Tropa Negosyo Trabaho program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TROPA-NEGOSYO-TRABAHO.png" decoding="async" loading="lazy" src="/img/tropa-negosyo-trabaho.webp"/>
+<img alt="Tropa Negosyo Trabaho program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TROPA-NEGOSYO-TRABAHO.png" decoding="async" loading="eager" src="/img/tropa-negosyo-trabaho.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-tropa" inert="">
@@ -85,12 +106,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 02</span><h3>Tropa Negosyo Trabaho</h3><p>Enterprise & livelihoods</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 3: SAGIP-TRABAHO -->
+<div class="program-tile" data-category="work" data-search="sagip-trabaho employment support">
 <article class="flip-card" data-program="sagip">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about Sagip-Trabaho" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="Sagip-Trabaho program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/SAGIP-TRABAHO.png" decoding="async" loading="lazy" src="/img/sagip-trabaho.webp"/>
+<img alt="Sagip-Trabaho program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/SAGIP-TRABAHO.png" decoding="async" loading="eager" src="/img/sagip-trabaho.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-sagip" inert="">
@@ -104,12 +128,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 03</span><h3>Sagip-Trabaho</h3><p>Employment support</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 4: KAHANAP -->
+<div class="program-tile" data-category="work" data-search="kahanap work exposure">
 <article class="flip-card" data-program="kahanap">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about KaHanap" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="KaHanap program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/KAHANAP.png" decoding="async" loading="lazy" src="/img/kahanap.webp"/>
+<img alt="KaHanap program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/KAHANAP.png" decoding="async" loading="eager" src="/img/kahanap.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-kahanap" inert="">
@@ -123,12 +150,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 04</span><h3>KaHanap</h3><p>Work exposure</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 5: MATCH FUND-LGU -->
+<div class="program-tile" data-category="enterprise" data-search="match fund-lgu lgu partnerships">
 <article class="flip-card" data-program="match">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about Match Fund-LGU" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="Match Fund-LGU program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/MATCH-FUND-LGU.png" decoding="async" loading="lazy" src="/img/match-fund-lgu.webp"/>
+<img alt="Match Fund-LGU program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/MATCH-FUND-LGU.png" decoding="async" loading="eager" src="/img/match-fund-lgu.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-match" inert="">
@@ -142,12 +172,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 05</span><h3>Match Fund-LGU</h3><p>LGU partnerships</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 6: TULONG-ARAL -->
+<div class="program-tile" data-category="community" data-search="tulong-aral education support">
 <article class="flip-card" data-program="tulong">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about Tulong-Aral" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="Tulong-Aral program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TULONG-ARAL.png" decoding="async" loading="lazy" src="/img/tulong-aral.webp"/>
+<img alt="Tulong-Aral program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TULONG-ARAL.png" decoding="async" loading="eager" src="/img/tulong-aral.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-tulong" inert="">
@@ -161,12 +194,15 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 06</span><h3>Tulong-Aral</h3><p>Education support</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
+</div>
 <!-- 7: TRABAHONG-DAGAT -->
+<div class="program-tile" data-category="community" data-search="trabahong-dagat coastal livelihoods">
 <article class="flip-card" data-program="dagat">
 <div class="flip-card__inner">
 <div class="flip-card__face flip-card__front">
 <button aria-label="Learn about Trabahong-Dagat and Blue Enterprise Development" aria-pressed="false" class="flip-trigger flip-trigger--front" type="button">
-<img alt="Trabahong-Dagat program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TRABAHONG-DAGAT.png" decoding="async" loading="lazy" src="/img/trabahong-dagat.webp"/>
+<img alt="Trabahong-Dagat program poster" data-fallback="https://dole.gov.ph/php_assets/uploads/2026/09/TRABAHONG-DAGAT.png" decoding="async" loading="eager" src="/img/trabahong-dagat.webp"/>
 <span class="flip-card__front-hint"><span>View details</span><span aria-hidden="true">↗</span></span></button>
 </div>
 <div class="flip-card__face flip-card__back back-dagat" inert="">
@@ -180,18 +216,17 @@
 </div>
 </div>
 </article>
+<div class="program-tile__meta"><div><span class="program-tile__number">PATHWAY 07</span><h3>Trabahong-Dagat</h3><p>Coastal livelihoods</p></div><span class="program-tile__arrow" aria-hidden="true">↗</span></div>
 </div>
-<p class="program-hint">
-<svg aria-hidden="true" focusable="false" viewBox="0 0 64 64">
-<path d="M18 43V28a14 14 0 0 1 28 0v15l5 7H13z" fill="currentColor"></path>
-<path d="M25 54a7 7 0 0 0 14 0" fill="currentColor"></path>
-<path d="M10 18c-4 5-5 11-5 16M54 18c4 5 5 11 5 16M18 12c-3 3-4 7-4 11M46 12c3 3 4 7 4 11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"></path>
-</svg>
-<span>Tip: tap a poster to flip it and explore the program details.</span>
-</p>
-<div class="program-intro"><div class="program-intro__symbol" aria-hidden="true">i</div>
-<div><h2>About the TUPAD program</h2><p>The Tulong Panghanapbuhay sa Ating Disadvantaged/Displaced Workers (TUPAD) Program provides temporary employment and immediate income support to disadvantaged, displaced, and underemployed workers. Through Department Order No. 239-E, Series of 2026, TUPAD is enhanced by establishing integrated work-to-skills, work-to-enterprise, and work-to-employment pathways.</p></div>
 </div>
+<div id="program-empty" class="program-empty" hidden><span aria-hidden="true">⌕</span><h3>No matching programs</h3><p>Try a different search term or view all seven programs.</p><button type="button" id="program-reset">Show all programs</button></div>
+      <div class="program-hint" role="note"><span class="hint-dot" aria-hidden="true">✦</span> Select any poster to see its details, then use <strong>Register</strong> to continue.</div>
+    </div><!-- .programs-results -->
+  </div><!-- .programs-workspace -->
+  <section class="program-intro" aria-labelledby="program-about-title">
+    <div class="program-intro__symbol" aria-hidden="true">✳</div>
+    <div><span class="program-intro__kicker">ABOUT THE PROGRAM</span><h2 id="program-about-title">TUPAD is more than temporary support.</h2><p>The Tulong Panghanapbuhay sa Ating Disadvantaged/Displaced Workers (TUPAD) Program provides temporary employment and immediate income support to disadvantaged, displaced, and underemployed workers. Through Department Order No. 239-E, Series of 2026, TUPAD is enhanced by establishing integrated work-to-skills, work-to-enterprise, and work-to-employment pathways.</p></div>
+  </section>
 </section>
 <dialog id="program-guidance-dialog" class="program-guidance-dialog" aria-labelledby="program-guidance-title">
   <div class="program-guidance-top"><h2 id="program-guidance-title">TUPAD Program Guidance</h2><button type="button" id="program-guidance-close" aria-label="Close program guidance">✕</button></div>
