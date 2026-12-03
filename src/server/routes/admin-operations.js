@@ -11,17 +11,28 @@ const usernameOk=value=>/^[a-z0-9._-]{3,40}$/i.test(value||'');
 const adminOnly=(res,user)=>user.role==='admin'?true:(apiError(res,403,'ROLE_DENIED','Administrator permission required.'),false);
 async function handleAdminOperations(req,res,url,user){
   const p=url.pathname,method=req.method;
-  if(p==='/api/staff/export-applicants.pdf'&&method==='GET'){
+  // One filter definition for the preview table and its matching PDF download.
+  if((p==='/api/staff/export-applicants.pdf'||p==='/api/staff/filtered-applicants')&&method==='GET'){
     if(!adminOnly(res,user))return true;
     const program=String(url.searchParams.get('program')||'').trim();
     const barangay=String(url.searchParams.get('barangay')||'').trim().slice(0,80);
-    const gender=String(url.searchParams.get('gender')||'').trim().slice(0,40);
-    const age=String(url.searchParams.get('age')||'').trim();
-    if(!program&&!barangay&&!gender&&!age)return apiError(res,400,'FILTER_REQUIRED','Select at least one report filter.');
+    const gender=String(url.searchParams.get('gender')||'').trim().toLowerCase();
+    const age=String(url.searchParams.get('age')||'').trim().toLowerCase();
+    if(!program&&!barangay&&!gender&&!age)return apiError(res,400,'FILTER_REQUIRED','Select at least one filter before viewing applicants or downloading.');
     if(program&&!Object.hasOwn(PROGRAMS,program))return apiError(res,400,'PROGRAM_INVALID','Invalid program.');
-    if(age&&(!/^\d{1,3}$/.test(age)||Number(age)>120))return apiError(res,400,'AGE_INVALID','Age must be between 0 and 120.');
-    const rows=await store.listApplicantsForPdf({program,barangay,gender,age});
-    const pdf=createApplicantsTablePdf(rows,{Program:PROGRAMS[program]||'',Barangay:barangay,Gender:gender,Age:age});
+    if(gender&&!['male','female','both'].includes(gender))return apiError(res,400,'GENDER_INVALID','Choose Male, Female or Both.');
+    if(age&&!['youth','non-youth'].includes(age))return apiError(res,400,'AGE_INVALID','Choose Youth (below 30) or Non-Youth (30 and above).');
+    const filter={program,barangay,gender,age};
+    const rows=await store.listApplicantsForPdf(filter);
+    if(p==='/api/staff/filtered-applicants'){
+      const page=Math.max(1,Math.min(1000,Number(url.searchParams.get('page'))||1)),limit=25;
+      return sendJson(res,200,{ok:true,total:rows.length,page,limit,rows:rows.slice((page-1)*limit,page*limit)});
+    }
+    const pdf=createApplicantsTablePdf(rows,{
+      Program:PROGRAMS[program]||'',Barangay:barangay,
+      Gender:gender==='both'?'Male and Female':gender,
+      Age:age==='youth'?'Under 30':age==='non-youth'?'30 and above':''
+    });
     await store.logAudit(user.username,'pdf_export',null,'rows='+rows.length);
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="TUPAD-Applicants-Filtered.pdf"','Content-Length':pdf.length,'Cache-Control':'no-store'});
     res.end(pdf);return true;

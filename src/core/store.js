@@ -225,31 +225,41 @@ async function pendingSheetDeletions(limit=15){
 async function confirmSheetDeletion(reference){
   await requirePool().query('DELETE FROM sheet_deletion_queue WHERE reference_number=$1',[reference]);
 }
-async function listApplicantsForPdf({program='',barangay='',gender='',age='' }={}){
+// Report filters are shared by the on-screen Applicants list and the PDF export.
+function matchesReportDemographics(data,filters,years=applicantAge(data.dateOfBirth)){
+  const gender=String(data.gender||'').trim().toLowerCase();
+  if(filters.gender==='both'&&gender!=='male'&&gender!=='female')return false;
+  if(filters.gender&&filters.gender!=='both'&&gender!==filters.gender)return false;
+  if(filters.age==='youth'&&(years===null||years>=30))return false;
+  if(filters.age==='non-youth'&&(years===null||years<30))return false;
+  return true;
+}
+async function listApplicantsForPdf({program='',barangay='',gender='',age=''}={}){
   const parts=[],args=[];
   if(program){args.push(program);parts.push('program_key=$'+args.length);}
-  if(barangay){args.push(barangay.toLowerCase());parts.push('LOWER(barangay)=$'+args.length);}
+  if(barangay){args.push(barangay.trim().toLowerCase());parts.push('LOWER(TRIM(barangay))=$'+args.length);}
   const where=parts.length?'WHERE '+parts.join(' AND '):'';
-  const rows=(await requirePool().query(`SELECT reference_number,program_title,encrypted_payload
-    FROM applications ${where} ORDER BY applicant_name LIMIT 20000`,args)).rows;
+  const rows=(await requirePool().query(`SELECT id,reference_number,program_title,encrypted_payload
+    FROM applications ${where} ORDER BY applicant_name ASC LIMIT 20000`,args)).rows;
   const results=[];
   for(const row of rows){
     const data=decrypt(row.encrypted_payload).data||{};
     const personAge=applicantAge(data.dateOfBirth);
-    if(gender&&String(data.gender||'').trim().toLowerCase()!==gender.toLowerCase())continue;
-    if(age!==''&&personAge!==Number(age))continue;
+    if(!matchesReportDemographics(data,{gender,age},personAge))continue;
     results.push({
+      id:row.id,
       name:[data.surname,data.firstName,data.middleName,data.suffix].filter(Boolean).join(' ').trim()||row.reference_number,
       gender:String(data.gender||'').trim()||'-',
       age:personAge??'-',
       address:[data.addressStreet,data.addressBarangay||data.barangay,data.addressCity||data.municipalityCity,
         data.addressProvince||data.province].filter(Boolean).join(', ')||'-',
-      program:row.program_title,
-      contactNumber:String(data.contactNumber||'').trim()||'-'
+      contactNumber:String(data.contactNumber||'').trim()||'-',
+      program:row.program_title
     });
   }
   return results;
 }
+
 async function getStaffAccount(username){
   const r=await requirePool().query('SELECT username,password_hash AS hash,role,created_at,updated_at FROM staff_accounts WHERE LOWER(username)=LOWER($1)',[String(username||'').trim()]);
   return r.rows[0]||null;
@@ -297,5 +307,5 @@ async function deleteStaffAccount(username){
 }
 module.exports={PROGRAMS,initDatabase,ready,createDraft,getDraft,updateDraft,deleteDraft,createApplication,getApplicationForReceipt,
   applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState,
-  updateApplication,deleteApplication,pendingSheetDeletions,confirmSheetDeletion,listApplicantsForPdf,
+  updateApplication,deleteApplication,pendingSheetDeletions,confirmSheetDeletion,listApplicantsForPdf,matchesReportDemographics,applicantAge,
   getStaffAccount,listStaffAccounts,createStaffAccount,updateStaffAccount,deleteStaffAccount};

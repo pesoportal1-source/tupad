@@ -22,8 +22,8 @@ function lines(value,chars){
 }
 function createApplicantsTablePdf(rows,applied={}){
   const columns=[
-    ['name','Name',115,22],['gender','Gender',48,9],['age','Age',34,4],
-    ['address','Address',140,29],['program','Program Selected',120,23],['contactNumber','Contact Number',78,14]
+    ['name','Name',120,25],['gender','Gender',44,9],['age','Age',29,4],
+    ['address','Address',143,30],['contactNumber','Contact Number',83,17],['program','Program Selected',116,24]
   ];
   const width=columns.reduce((a,c)=>a+c[2],0),left=28,rowHeight=12,pages=[];
   let y,stream=[],page=1;
@@ -41,13 +41,17 @@ function createApplicantsTablePdf(rows,applied={}){
   function end(){pages.push(stream.join('\n')+'\n');page++;}
   begin();
   const records=rows.length?rows:[{name:'No matching applicants',gender:'',age:'',address:'',program:'',contactNumber:''}];
+  // Exactly one physical row per applicant. Truncate long cells to keep portrait layout readable.
   for(const row of records){
-    const values=columns.map(([key,label,w,chars])=>lines(row[key],chars));
-    const height=Math.max(1,...values.map(v=>v.length))*rowHeight+9;
+    const values=columns.map(([key,label,w,chars])=>{
+      const raw=String(row[key]??'-').replace(/\s+/g,' ').trim()||'-';
+      return raw.length<=chars?raw:raw.slice(0,Math.max(0,chars-3))+'...';
+    });
+    const height=rowHeight+8;
     if(y-height<46){end();begin();}
     let x=left;
     for(let i=0;i<columns.length;i++){
-      for(let n=0;n<values[i].length;n++)text(values[i][n],x+2,y-n*rowHeight);
+      text(values[i],x+2,y,8);
       x+=columns[i][2];
     }
     y-=height;rule(y+5);
