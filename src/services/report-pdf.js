@@ -10,8 +10,11 @@ function lines(value,chars){
     if(piece.length<=chars){current=piece;continue;}
     if(current)out.push(current);
     if(word.length>chars){
-      for(let i=0;i<word.length-chars;i+=chars)out.push(word.slice(i,i+chars));
-      const rem=word.length%chars;current=rem?word.slice(-rem):'';
+      for(let i=0;i<word.length;i+=chars){
+        const segment=word.slice(i,i+chars);
+        if(i+chars<word.length)out.push(segment);
+        else current=segment;
+      }
     } else current=word;
   }
   if(current)out.push(current);
