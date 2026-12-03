@@ -114,3 +114,9 @@
   .hero__cta{min-width:min(100%,300px);padding:15px 19px;font-size:clamp(25px,7.1vw,30px);}
   .hero__cta svg{width:30px;height:30px;}
 }
+
+.hero__header-tag--button { text-decoration:none;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+.hero__header-tag--button:hover { transform:translateY(-2px);background:#fff;box-shadow:0 7px 17px #1a689f27; }
+.hero__header-tag--button:active { transform:translateY(1px); }
+.hero__header-tag--button:focus-visible { outline:3px solid #086e91;outline-offset:3px; }
+@media(prefers-reduced-motion:reduce){.hero__header-tag--button{transition:none}}
