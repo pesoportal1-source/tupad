@@ -13,7 +13,7 @@
   const params = new URLSearchParams(window.location.search);
   const requestedProgramKey = params.get("program");
   if (!requestedProgramKey || !Object.prototype.hasOwnProperty.call(PROGRAMS, requestedProgramKey)) {
-    window.location.replace("/programs.html");
+    window.location.replace("/programs");
     return;
   }
   const programKey = requestedProgramKey;
@@ -325,7 +325,7 @@
   });
 
   document.getElementById("new-application").addEventListener("click", async () => {
-    if (submissionComplete) { window.location.assign(`/registration.html?program=${encodeURIComponent(programKey)}`); return; }
+    if (submissionComplete) { window.location.assign(`/register?program=${encodeURIComponent(programKey)}`); return; }
     if (!window.confirm('Start a new applicant form? The current secure draft for this tab will be permanently deleted.')) return;
     clearTimeout(saveTimer);
     const oldHandle=draftHandle;
@@ -402,7 +402,7 @@
         const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${applicationId}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
       }catch(error){showToast(error.message,'error');}finally{download.disabled=false;}
     });
-    const back=document.createElement('a');back.className='success-back';back.href='/programs.html';back.textContent='Return to Program Selection';
+    const back=document.createElement('a');back.className='success-back';back.href='/programs';back.textContent='Return to Program Selection';
     section.append(check,h,program,ref,note,download,back);main.append(section);window.scrollTo({top:0,behavior:'smooth'});
   }
 

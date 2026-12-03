@@ -27,6 +27,26 @@ const server=http.createServer((req,res)=>{
     staffPage(req,res);
     return;
   }
-  staticPage(req,res,url.pathname);
+  // Clean public URLs. Keep legacy .html links working via canonical redirects.
+  // This is URL presentation only; staff/API authorization is enforced separately.
+  const cleanPages = {
+    '/programs': '/programs.html',
+    '/register': '/registration.html',
+    '/privacy': '/privacy.html'
+  };
+  const oldPages = {
+    '/index.html': '/',
+    '/programs.html': '/programs',
+    '/registration.html': '/register',
+    '/privacy.html': '/privacy'
+  };
+  const requested = url.pathname;
+  const withoutTrailingSlash = requested.length > 1 && requested.endsWith('/') ? requested.slice(0,-1) : null;
+  const destination = oldPages[requested] || (withoutTrailingSlash && cleanPages[withoutTrailingSlash] ? withoutTrailingSlash : null);
+  if(destination) {
+    res.writeHead(308, {'Location': destination + url.search, 'Cache-Control': 'no-store'}).end();
+    return;
+  }
+  staticPage(req,res,cleanPages[requested] || requested);
 });
 module.exports={server};

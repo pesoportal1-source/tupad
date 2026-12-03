@@ -46,7 +46,7 @@
     };
     const icon = card.querySelector('.back-icon svg');
     detailIcon.replaceChildren(...(icon ? [icon.cloneNode(true)] : []));
-    detailRegister.href = `/registration.html?program=${encodeURIComponent(key)}`;
+    detailRegister.href = `/register?program=${encodeURIComponent(key)}`;
     detailRegister.setAttribute('aria-label', `Register for ${programNames[key]}`);
   }
 
