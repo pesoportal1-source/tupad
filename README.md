@@ -100,3 +100,11 @@ When `/health` reports `databaseReady:false`, the public pages can load, but reg
 - **No database migration:** Existing PostgreSQL tables, app/form field names, API URLs, staff session logic and Google integration are unchanged.
 
 For Railway, keep Build Command `npm run build`, Start Command `npm start`, Healthcheck `/health`. Back up encryption keys and PostgreSQL before deployment. Do not regenerate existing encryption/HMAC keys.
+
+## PESO admin management v11
+
+The public landing-page badge links to `/pesoadmin` with the label “Login as PESO.”
+
+Authenticated administrators can review and edit applicants, remove records, download six-column A4 portrait PDFs with at least one filter (Program, Barangay, Gender, Age), and create or manage additional admin/reviewer accounts. Staff edits/deletions are audited. Password hashes are stored in PostgreSQL; Railway-managed primary admin credentials remain managed through Railway Variables. Reviewer accounts have read-only access to applicant records.
+
+Google Sheets is a reporting copy. After deploying the updated `google-apps-script/Code.gs` version in Google, changes are attempted immediately and failed deletions are retried using a reference-only outbox. The app never deletes PostgreSQL applicant data as a result of a Google Sheets sync failure.
