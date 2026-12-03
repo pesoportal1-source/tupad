@@ -6,8 +6,8 @@
   <title>PESO Staff Dashboard | TUPAD Rosario</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/admin.css?v=11">
-  <script src="/js/admin.js" defer></script><script src="/js/admin-upgrade.js?v=11" defer></script>
+  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/admin.css?v=12">
+  <script src="/js/admin.js" defer></script><script src="/js/admin-upgrade.js?v=12" defer></script>
 </head>
 <body class="staff-page">
   <header class="staff-header">
@@ -29,8 +29,8 @@
       <div class="staff-intro"><div><h1>Application Overview</h1><p>Private review workspace — submission is not an approval or guarantee of benefits.</p></div><div class="staff-actions"><button id="staff-refresh" type="button">Refresh</button><button id="staff-sync" type="button" hidden>Sync Google Sheets</button><button id="staff-export" type="button" hidden>Export CSV</button></div></div>
 <nav class="staff-tabs" aria-label="Administrator sections">
   <button type="button" class="staff-tab is-active" data-section="overview">Overview</button>
-  <button type="button" class="staff-tab" data-section="applicants">View all applicants</button>
-  <button type="button" class="staff-tab" data-section="reports">Download PDF</button>
+  <button type="button" class="staff-tab" data-section="applicants">Filter Applicants</button>
+  <button type="button" class="staff-tab" data-section="reports">Applicants</button>
   <button type="button" class="staff-tab admin-tab-only" data-section="users" hidden>Admin users</button>
   <button type="button" class="staff-tab admin-tab-only" data-section="audit" hidden>Activity</button>
 </nav>
@@ -52,19 +52,36 @@
       </section>
 </div>
 <div class="staff-panel" data-panel="reports" hidden>
-  <section class="staff-surface"><h2>Applicants PDF report</h2>
-    <p>Choose at least one filter. The PDF is portrait and contains only Name, Gender, Age, Address, Program Selected, and Contact Number.</p>
-    <form id="staff-pdf-form" class="staff-admin-grid">
+  <section class="staff-surface staff-applicants-report">
+    <div class="staff-subhead"><h2>Applicants</h2><span id="staff-report-count" aria-live="polite">Choose your filters</span></div>
+    <p class="staff-report-help">Select at least one filter, then view the matching applicants. Each applicant appears in one compact row. The PDF uses the same filters.</p>
+    <form id="staff-pdf-form" class="staff-admin-grid staff-report-filters">
       <label>Program<select name="program">
-        <option value="">All programs</option><option value="skillpass">SkillPass</option><option value="tropa">Tropa Negosyo Trabaho</option>
+        <option value="">Select program (optional)</option><option value="skillpass">SkillPass</option><option value="tropa">Tropa Negosyo Trabaho</option>
         <option value="sagip">Sagip-Trabaho</option><option value="kahanap">KaHanap</option><option value="match">Match Fund-LGU</option>
         <option value="tulong">Tulong-Aral</option><option value="dagat">Trabahong-Dagat</option>
       </select></label>
-      <label>Barangay<input name="barangay" maxlength="80" placeholder="Barangay name"></label>
-      <label>Gender<input name="gender" maxlength="40" placeholder="Male / Female"></label>
-      <label>Age<input name="age" type="number" min="0" max="120" placeholder="Exact age"></label>
-      <div class="staff-inline-actions"><button class="staff-primary" type="submit">Download PDF</button><button type="reset">Reset</button></div>
+      <label>Barangay<select name="barangay"><option value="">Select barangay (optional)</option><option value="Alipang">Alipang</option><option value="Ambangonan">Ambangonan</option><option value="Amlang">Amlang</option><option value="Bacani">Bacani</option><option value="Bangar">Bangar</option><option value="Bani">Bani</option><option value="Benteng-Sapilang">Benteng-Sapilang</option><option value="Cadumanian">Cadumanian</option><option value="Camp One">Camp One</option><option value="Carunuan East">Carunuan East</option><option value="Carunuan West">Carunuan West</option><option value="Casilagan">Casilagan</option><option value="Cataguingtingan">Cataguingtingan</option><option value="Concepcion">Concepcion</option><option value="Damortis">Damortis</option><option value="Gumot-Nagcolaran">Gumot-Nagcolaran</option><option value="Inabaan Norte">Inabaan Norte</option><option value="Inabaan Sur">Inabaan Sur</option><option value="Marcos">Marcos</option><option value="Nagtagaan">Nagtagaan</option><option value="Nangcamotian">Nangcamotian</option><option value="Parasapas">Parasapas</option><option value="Poblacion East">Poblacion East</option><option value="Poblacion West">Poblacion West</option><option value="Puzon">Puzon</option><option value="Rabon">Rabon</option><option value="San Jose">San Jose</option><option value="Subusub">Subusub</option><option value="Tabtabungao">Tabtabungao</option><option value="Tanglag">Tanglag</option><option value="Tay-ac">Tay-ac</option><option value="Udiao">Udiao</option></select></label>
+      <label>Gender<select name="gender"><option value="">Select gender (optional)</option><option value="male">Male</option><option value="female">Female</option><option value="both">Both</option></select></label>
+      <label>Age group<select name="age"><option value="">Select age (optional)</option><option value="youth">Youth (below 30)</option><option value="non-youth">Non-Youth (30 and above)</option></select></label>
+      <div class="staff-inline-actions staff-report-actions">
+        <button class="staff-primary" type="submit">Show Applicants</button>
+        <button class="staff-primary" type="button" id="staff-report-download">Download PDF</button>
+        <button type="reset" id="staff-report-reset">Reset</button>
+      </div>
     </form>
+    <p id="staff-report-message" class="staff-report-help" aria-live="polite">Choose at least one filter to display applicants.</p>
+    <div class="staff-table-scroll staff-report-scroll">
+      <table class="staff-table staff-report-table" aria-label="Filtered applicants">
+        <thead><tr><th>Name</th><th>Gender</th><th>Age</th><th>Address</th><th>Contact number</th><th>Program selected</th><th>Actions</th></tr></thead>
+        <tbody id="staff-report-rows"><tr><td colspan="7">Apply a filter to see applicants.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="staff-pagination staff-report-pagination">
+      <button id="staff-report-prev" type="button" disabled>Previous</button>
+      <span id="staff-report-page-number">Page 1 of 1</span>
+      <button id="staff-report-next" type="button" disabled>Next</button>
+    </div>
   </section>
 </div>
 <div class="staff-panel" data-panel="users" hidden>
