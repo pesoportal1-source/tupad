@@ -25,12 +25,19 @@ function doPost(e){
     const body=JSON.parse((e&&e.postData&&e.postData.contents)||'{}');
     const secret=PropertiesService.getScriptProperties().getProperty('TUPAD_WEBHOOK_SECRET');
     if(!secret||secret.length<24||body.secret!==secret)return respond_({ok:false,code:'UNAUTHORIZED'});
-    if(body.action!=='sync_application'||!PROGRAM_SHEETS[body.programKey]||
+    if(!PROGRAM_SHEETS[body.programKey]||
        !/^TUPAD-[A-Z0-9-]{10,50}$/.test(String(body.reference||''))||
        !body.data||typeof body.data!=='object'||!body.signatureData)return respond_({ok:false,code:'INVALID_SYNC'});
     lock.waitLock(25000);locked=true;
     const book=SpreadsheetApp.getActiveSpreadsheet();
     if(!book)throw new Error('This script must be bound to a spreadsheet.');
+    if(body.action==='delete_application'){
+      const deleted=removeReferenceAcrossTabs_(book,body.reference,null);
+      trashSignature_(body.reference);
+      return respond_({ok:true,deleted:deleted>0,applicationId:body.reference});
+    }
+    if(body.action!=='sync_application'||!body.data||typeof body.data!=='object'||!body.signatureData)
+      return respond_({ok:false,code:'INVALID_SYNC'});
     const sheet=getOrCreateSheet_(book,PROGRAM_SHEETS[body.programKey]);
     const data=body.data;
     const details=Object.assign({},data);delete details.website;
@@ -50,6 +57,8 @@ function doPost(e){
       safe(education),safe(skills),safe(body.submissionId),safe(body.status),body.duplicateFlag?'YES':'NO',new Date()];
     if(existing){sheet.getRange(existing,1,1,row.length).setValues([row]);}
     else{sheet.appendRow(row);}
+    // When PESO changes a pathway, remove the old row from other program tabs.
+    removeReferenceAcrossTabs_(book,body.reference,PROGRAM_SHEETS[body.programKey]);
     return respond_({ok:true,applicationId:body.reference,updated:Boolean(existing)});
   }catch(error){console.error('TUPAD Google sync failed: '+String(error));return respond_({ok:false,code:'SYNC_ERROR'});}
   finally{if(locked)lock.releaseLock();}
@@ -65,6 +74,25 @@ function findRow_(sheet,ref){
   const values=sheet.getRange(2,2,sheet.getLastRow()-1,1).getDisplayValues();
   for(let i=0;i<values.length;i++)if(String(values[i][0])===ref)return i+2;
   return 0;
+}
+function removeReferenceAcrossTabs_(book,ref,excludedSheet){
+  let removed=0;
+  for(const name of Object.values(PROGRAM_SHEETS)){
+    if(name===excludedSheet)continue;
+    const sheet=book.getSheetByName(name);
+    if(!sheet||sheet.getLastRow()<2)continue;
+    const values=sheet.getRange(2,2,sheet.getLastRow()-1,1).getDisplayValues();
+    for(let i=values.length-1;i>=0;i--){
+      if(String(values[i][0])===ref){sheet.deleteRow(i+2);removed++;}
+    }
+  }
+  return removed;
+}
+function trashSignature_(ref){
+  const folderId=PropertiesService.getScriptProperties().getProperty('TUPAD_SIGNATURE_FOLDER_ID');
+  if(!folderId)return;
+  const files=DriveApp.getFolderById(folderId).getFilesByName(ref+'.png');
+  while(files.hasNext())files.next().setTrashed(true);
 }
 function saveSignature_(dataURL,ref){
   const match=String(dataURL||'').match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
