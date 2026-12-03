@@ -182,6 +182,11 @@ reportForm.addEventListener('submit',async e=>{
   reportPage=1;reportApplied=true;
   try{await loadReportList();}catch(error){$('staff-report-message').textContent=error.message;toast(error.message);}
 });
+reportForm.addEventListener('change',()=>{
+  if(![...selectedReportFilters()].length){resetReportView();return;}
+  reportApplied=true;reportPage=1;
+  void loadReportList().catch(error=>{$('staff-report-message').textContent=error.message;toast(error.message);});
+});
 reportForm.addEventListener('reset',()=>{resetReportView();});
 $('staff-report-prev').addEventListener('click',()=>{if(reportPage>1){reportPage--;void loadReportList().catch(e=>toast(e.message));}});
 $('staff-report-next').addEventListener('click',()=>{if(reportPage*25<reportTotal){reportPage++;void loadReportList().catch(e=>toast(e.message));}});
