@@ -342,6 +342,7 @@
   }
 
   const reviewDialog = document.getElementById('application-review');
+  const confirmationButton = document.getElementById('confirm-submit');
   const reviewSummary = document.getElementById('review-summary');
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -365,7 +366,7 @@
     reviewDialog.showModal();
   });
   document.getElementById('edit-review').addEventListener('click',()=>reviewDialog.close());
-  document.getElementById('confirm-submit').addEventListener('click',async () => {
+  confirmationButton.addEventListener('click',async () => {
     reviewDialog.close();
     if(isSubmitting||submissionComplete)return;
     if(!draftHandle){showToast('The secure draft has not connected yet. Try again after it is ready.','error');return;}
@@ -373,9 +374,13 @@
     const payload={programKey,programName,submissionId:draftId,applicantName:fullName(data),data,
       signatureData:canvas.toDataURL('image/png'),submittedFrom:'Rosario PESO website'};
     clearTimeout(saveTimer);
-    await persistDraftNow();
     isSubmitting=true;form.setAttribute('aria-busy','true');overlay.hidden=false;submitButton.disabled=true;
+    const confirmationLabel=confirmationButton.textContent;
+    confirmationButton.disabled=true;
+    confirmationButton.textContent='Submitting…';
+    confirmationButton.setAttribute('aria-busy','true');
     try {
+      await persistDraftNow();
       const response=await fetch('/api/applications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw Error(result.message||'Submission could not be completed. Your secure draft is retained.');
@@ -384,7 +389,12 @@
       if(handle)void draftRequest('DELETE',handle).catch(()=>{});
       showSuccess(result.applicationId||'',result.receiptToken||'',result.duplicateReview);
     }catch(error){showToast(error.message||'Unable to submit. Your secure draft is retained.','error');}
-    finally{overlay.hidden=true;form.removeAttribute('aria-busy');isSubmitting=false;submitButton.disabled=false;}
+    finally{
+      overlay.hidden=true;form.removeAttribute('aria-busy');isSubmitting=false;submitButton.disabled=false;
+      confirmationButton.disabled=false;
+      confirmationButton.textContent=confirmationLabel;
+      confirmationButton.removeAttribute('aria-busy');
+    }
   });
   function showSuccess(applicationId,receiptToken,duplicateReview) {
     const main=document.querySelector('.registration-main');
@@ -397,10 +407,15 @@
     const download=document.createElement('button');download.className='success-back';download.type='button';download.textContent='Download PDF acknowledgment';
     download.addEventListener('click',async()=>{
       download.disabled=true;
+      const downloadLabel=download.textContent;
+      download.textContent='Preparing PDF…';
+      download.setAttribute('aria-busy','true');
       try{const response=await fetch(`/api/receipts/${encodeURIComponent(applicationId)}`,{headers:{Authorization:`Bearer ${receiptToken}`}});
         if(!response.ok)throw Error('Unable to retrieve PDF receipt.');
         const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${applicationId}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
-      }catch(error){showToast(error.message,'error');}finally{download.disabled=false;}
+      }catch(error){showToast(error.message,'error');}finally{
+        download.disabled=false;download.removeAttribute('aria-busy');download.textContent=downloadLabel;
+      }
     });
     const back=document.createElement('a');back.className='success-back';back.href='/programs';back.textContent='Return to Program Selection';
     section.append(check,h,program,ref,note,download,back);main.append(section);window.scrollTo({top:0,behavior:'smooth'});
