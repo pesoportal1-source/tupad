@@ -227,12 +227,8 @@ async function confirmSheetDeletion(reference){
 }
 async function listApplicantsForPdf({program='',barangay='',gender='',age='' }={}){
   const parts=[],args=[];
-  if(program){args.push(program);parts.push('program_key=getDraft,updateDraft,deleteDraft,createApplication,getApplicationForReceipt,
-  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState,updateApplication,deleteApplication, pendingSheetDeletions,confirmSheetDeletion,listApplicantsForPdf,getStaffAccount,listStaffAccounts,createStaffAccount,updateStaffAccount,deleteStaffAccount};
-+args.length);}
-  if(barangay){args.push(barangay.toLowerCase());parts.push('LOWER(barangay)=getDraft,updateDraft,deleteDraft,createApplication,getApplicationForReceipt,
-  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState};
-+args.length);}
+  if(program){args.push(program);parts.push('program_key=$'+args.length);}
+  if(barangay){args.push(barangay.toLowerCase());parts.push('LOWER(barangay)=$'+args.length);}
   const where=parts.length?'WHERE '+parts.join(' AND '):'';
   const rows=(await requirePool().query(`SELECT reference_number,program_title,encrypted_payload
     FROM applications ${where} ORDER BY applicant_name LIMIT 20000`,args)).rows;
