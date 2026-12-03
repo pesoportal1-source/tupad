@@ -26,8 +26,7 @@ function doPost(e){
     const secret=PropertiesService.getScriptProperties().getProperty('TUPAD_WEBHOOK_SECRET');
     if(!secret||secret.length<24||body.secret!==secret)return respond_({ok:false,code:'UNAUTHORIZED'});
     if(!PROGRAM_SHEETS[body.programKey]||
-       !/^TUPAD-[A-Z0-9-]{10,50}$/.test(String(body.reference||''))||
-       !body.data||typeof body.data!=='object'||!body.signatureData)return respond_({ok:false,code:'INVALID_SYNC'});
+       !/^TUPAD-[A-Z0-9-]{10,50}$/.test(String(body.reference||'')))return respond_({ok:false,code:'INVALID_SYNC'});
     lock.waitLock(25000);locked=true;
     const book=SpreadsheetApp.getActiveSpreadsheet();
     if(!book)throw new Error('This script must be bound to a spreadsheet.');
