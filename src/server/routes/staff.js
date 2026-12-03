@@ -8,6 +8,7 @@ const {auth,setCookie,sameOrigin}=require('../auth');
 const {limited}=require('../rate-limit');
 const {filters,csv}=require('../reports');
 const {sendJson,apiError,readJson}=require('../http');
+const {handleAdminOperations}=require('./admin-operations');
 
 async function handleStaff(req,res,url) {
   const p=url.pathname,method=req.method;
@@ -15,7 +16,7 @@ async function handleStaff(req,res,url) {
     if(limited(req,'staff_login',8,15*60000))return apiError(res,429,'RATE_LIMIT','Too many login attempts. Try again later.');
     if(!sameOrigin(req))return apiError(res,403,'ORIGIN','Login origin not permitted.');
     const body=await readJson(req),username=String(body.username||'').trim(),password=String(body.password||'');
-    const user=staffUsers().find(u=>u.username.toLowerCase()===username.toLowerCase());
+    const user=(await store.getStaffAccount(username))||staffUsers().find(u=>u.username.toLowerCase()===username.toLowerCase());
     // Perform scrypt for unknown usernames too, to reduce username enumeration.
     const fallback='scrypt$00000000000000000000000000000000$'+'0'.repeat(128);
     const pass=password.length<=200&&verifyPassword(password,user?.hash||fallback);
@@ -40,6 +41,8 @@ async function handleStaff(req,res,url) {
   const mutation=['POST','PATCH','PUT','DELETE'].includes(method);
   const user=await auth(req,res,{csrf:mutation});if(!user)return true;
 
+  if(await handleAdminOperations(req,res,url,user))return true;
+
   if(p==='/api/staff/summary'&&method==='GET')return sendJson(res,200,{ok:true,...await store.summary()});
   if(p==='/api/staff/applications'&&method==='GET'){
     const options=filters(url),page=Math.max(1,Math.min(100000,Number(url.searchParams.get('page'))||1));
@@ -59,11 +62,17 @@ async function handleStaff(req,res,url) {
   if(p==='/api/staff/sync-sheets'&&method==='POST'){
     if(user.role!=='admin')return apiError(res,403,'ROLE_DENIED','Administrator access required.');
     if(!google.configured())return apiError(res,503,'SHEETS_NOT_CONFIGURED','Google Sheets integration not configured.');
+    const queue=await store.pendingSheetDeletions(15);
+    let deleted=0,deletionFailed=0,synced=0,failed=0;
+    for(const item of queue){
+      const result=await google.deleteApplication(item.reference_number,item.program_key);
+      if(result.ok){deleted++;await store.confirmSheetDeletion(item.reference_number);}
+      else deletionFailed++;
+    }
     const ids=await store.pendingSheetRecords(15);
-    let synced=0,failed=0;
     for(const id of ids){const result=await google.syncApplication(id);result.ok?synced++:failed++;}
-    await store.logAudit(user.username,'sheets_sync',null,`synced=${synced},failed=${failed}`);
-    return sendJson(res,200,{ok:true,synced,failed});
+    await store.logAudit(user.username,'sheets_sync',null,`synced=${synced},failed=${failed},deleted=${deleted},deletionFailed=${deletionFailed}`);
+    return sendJson(res,200,{ok:true,synced,failed,deleted,deletionFailed});
   }
   const detail=p.match(/^\/api\/staff\/applications\/([0-9a-f-]{36})$/i);
   if(detail&&UUID.test(detail[1])){
@@ -81,7 +90,8 @@ async function handleStaff(req,res,url) {
       if(status==='rejected_duplicate'&&user.role!=='admin')return apiError(res,403,'ROLE_DENIED','Only an administrator can reject potential duplicates.');
       const changed=await store.changeStatus(id,status,user.username,note);
       if(!changed)return apiError(res,404,'NOT_FOUND','Application not found.');
-      return sendJson(res,200,{ok:true,...changed});
+      const sheetResult=google.configured()?await google.syncApplication(id):{ok:false};
+      return sendJson(res,200,{ok:true,...changed,sheetsSynced:!!sheetResult.ok});
     }
   }
   return apiError(res,404,'NOT_FOUND','Staff endpoint not found.');

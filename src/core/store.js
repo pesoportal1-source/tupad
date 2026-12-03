@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {encrypt, decrypt, duplicateKey, normalizeName, hashToken, receiptToken} = require('./security');
+const {encrypt, decrypt, duplicateKey, normalizeName, hashToken, receiptToken, staffUsers} = require('./security');
 const {PROGRAMS} = require('./programs');
 let pool;
 async function initDatabase() {
@@ -94,7 +94,12 @@ async function createSession(username, role, token, csrf) {
 async function getSession(token) {
   if (!token) return null;
   const result=await requirePool().query('SELECT staff_username AS username,staff_role AS role,csrf_token AS csrf FROM staff_sessions WHERE token_hash=$1 AND expires_at>now()',[hashToken(token)]);
-  return result.rows[0] || null;
+  const current=result.rows[0];
+  if(!current)return null;
+  const legacy=staffUsers().find(u=>u.username.toLowerCase()===current.username.toLowerCase());
+  if(legacy)return {...current,role:legacy.role};
+  const active=await getStaffAccount(current.username);
+  return active ? {...current,role:active.role} : null;
 }
 async function endSession(token){await requirePool().query('DELETE FROM staff_sessions WHERE token_hash=$1',[hashToken(token)]);}
 async function logAudit(username,action,id=null,detail='') {
@@ -152,11 +157,145 @@ async function getAudit(limit=100) {
   return r.rows;
 }
 async function pendingSheetRecords(limit=25) {
-  const result=await requirePool().query("SELECT id FROM applications WHERE sheets_state IN ('pending','failed') ORDER BY created_at LIMIT $1",[limit]);
+  const result=await requirePool().query("SELECT id FROM applications WHERE sheets_state IN ('pending','failed','disabled') ORDER BY created_at LIMIT $1",[limit]);
   return result.rows.map(r=>r.id);
 }
 async function setSheetsState(id,state) {
   await requirePool().query('UPDATE applications SET sheets_state=$1,sheets_synced_at=CASE WHEN $1=\'synced\' THEN now() ELSE sheets_synced_at END WHERE id=$2',[state,id]);
 }
+
+function applicantAge(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return null;
+  const birth=new Date(value+'T00:00:00Z'),now=new Date();
+  if(Number.isNaN(birth.getTime())||birth.getTime()>now.getTime())return null;
+  let years=now.getUTCFullYear()-birth.getUTCFullYear();
+  if(now.getUTCMonth()<birth.getUTCMonth()||(now.getUTCMonth()===birth.getUTCMonth()&&now.getUTCDate()<birth.getUTCDate()))years--;
+  return years>=0&&years<=120?years:null;
+}
+async function updateApplication(id,changes,username){
+  const c=await requirePool().connect();
+  try {
+    await c.query('BEGIN');
+    const r=await c.query('SELECT * FROM applications WHERE id=$1 FOR UPDATE',[id]);
+    if(!r.rowCount){await c.query('ROLLBACK');return null;}
+    const old=r.rows[0],payload=decrypt(old.encrypted_payload),data={...payload.data};
+    const keys=['surname','firstName','middleName','suffix','gender','dateOfBirth','contactNumber','email',
+      'addressStreet','addressBarangay','addressCity','addressProvince'];
+    for(const key of keys)if(Object.hasOwn(changes,key))data[key]=String(changes[key]??'').trim();
+    const programKey=Object.hasOwn(PROGRAMS,changes.programKey)?changes.programKey:old.program_key;
+    const name=[data.surname,data.firstName,data.middleName,data.suffix].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+    if(!data.surname||!data.firstName||!data.dateOfBirth||!name)
+      throw Object.assign(new Error('Surname, first name and birth date are required.'),{status:400});
+    const identity=duplicateKey(data);
+    const dupe=await c.query('SELECT id FROM applications WHERE applicant_key_hash=$1 AND id<>$2 ORDER BY created_at LIMIT 1',[identity,id]);
+    const dupeId=dupe.rows[0]?.id||null;
+    const status=dupeId ? 'duplicate_review' : (old.status==='duplicate_review'?'for_review':old.status);
+    await c.query(`UPDATE applications SET program_key=$1,program_title=$2,applicant_name=$3,search_name=$4,
+      applicant_key_hash=$5,barangay=$6,status=$7,duplicate_of=$8,duplicate_flag=$9,encrypted_payload=$10,
+      sheets_state=CASE WHEN sheets_state='disabled' THEN 'disabled' ELSE 'pending' END,updated_at=now()
+      WHERE id=$11`,[programKey,PROGRAMS[programKey],name,normalizeName(name),identity,data.addressBarangay||'',
+        status,dupeId,!!dupeId,encrypt({data,signatureData:payload.signatureData}),id]);
+    await c.query('INSERT INTO audit_log(staff_username,action,application_id,detail) VALUES($1,$2,$3,$4)',
+      [username,'application_edit',id,'Applicant information updated']);
+    await c.query('COMMIT');
+    return applicationDetail(id);
+  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
+}
+async function deleteApplication(id,username){
+  const c=await requirePool().connect();
+  try{
+    await c.query('BEGIN');
+    const found=await c.query('SELECT reference_number,program_key FROM applications WHERE id=$1 FOR UPDATE',[id]);
+    if(!found.rowCount){await c.query('ROLLBACK');return null;}
+    const row=found.rows[0];
+    await c.query('INSERT INTO sheet_deletion_queue(reference_number,program_key) VALUES($1,$2) ON CONFLICT DO NOTHING',[row.reference_number,row.program_key]);
+    // Other applicants may refer to this reference during duplicate review.
+    await c.query('UPDATE applications SET duplicate_of=NULL WHERE duplicate_of=$1',[id]);
+    await c.query('DELETE FROM applications WHERE id=$1',[id]);
+    await c.query('INSERT INTO audit_log(staff_username,action,application_id,detail) VALUES($1,$2,NULL,$3)',
+      [username,'application_delete','Deleted record '+row.reference_number]);
+    await c.query('COMMIT');
+    return row;
+  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
+}
+async function pendingSheetDeletions(limit=15){
+  const r=await requirePool().query('SELECT reference_number,program_key FROM sheet_deletion_queue ORDER BY created_at LIMIT $1',[limit]);
+  return r.rows;
+}
+async function confirmSheetDeletion(reference){
+  await requirePool().query('DELETE FROM sheet_deletion_queue WHERE reference_number=$1',[reference]);
+}
+async function listApplicantsForPdf({program='',barangay='',gender='',age='' }={}){
+  const parts=[],args=[];
+  if(program){args.push(program);parts.push('program_key=$'+args.length);}
+  if(barangay){args.push(barangay.toLowerCase());parts.push('LOWER(barangay)=$'+args.length);}
+  const where=parts.length?'WHERE '+parts.join(' AND '):'';
+  const rows=(await requirePool().query(`SELECT reference_number,program_title,encrypted_payload
+    FROM applications ${where} ORDER BY applicant_name LIMIT 20000`,args)).rows;
+  const results=[];
+  for(const row of rows){
+    const data=decrypt(row.encrypted_payload).data||{};
+    const personAge=applicantAge(data.dateOfBirth);
+    if(gender&&String(data.gender||'').trim().toLowerCase()!==gender.toLowerCase())continue;
+    if(age!==''&&personAge!==Number(age))continue;
+    results.push({
+      name:[data.surname,data.firstName,data.middleName,data.suffix].filter(Boolean).join(' ').trim()||row.reference_number,
+      gender:String(data.gender||'').trim()||'-',
+      age:personAge??'-',
+      address:[data.addressStreet,data.addressBarangay||data.barangay,data.addressCity||data.municipalityCity,
+        data.addressProvince||data.province].filter(Boolean).join(', ')||'-',
+      program:row.program_title,
+      contactNumber:String(data.contactNumber||'').trim()||'-'
+    });
+  }
+  return results;
+}
+async function getStaffAccount(username){
+  const r=await requirePool().query('SELECT username,password_hash AS hash,role,created_at,updated_at FROM staff_accounts WHERE LOWER(username)=LOWER($1)',[String(username||'').trim()]);
+  return r.rows[0]||null;
+}
+async function listStaffAccounts(){
+  const saved=(await requirePool().query('SELECT username,role,created_at,updated_at FROM staff_accounts ORDER BY username')).rows
+    .map(x=>({...x,managed:'database'}));
+  const legacy=staffUsers().map(x=>({username:x.username,role:x.role,managed:'railway',created_at:null,updated_at:null}));
+  return [...legacy,...saved.filter(x=>!legacy.some(y=>y.username.toLowerCase()===x.username.toLowerCase()))];
+}
+async function createStaffAccount({username,hash,role}){
+  await requirePool().query('INSERT INTO staff_accounts(username,password_hash,role) VALUES($1,$2,$3)',[username,hash,role]);
+  return getStaffAccount(username);
+}
+async function updateStaffAccount(username,{hash,role}){
+  const c=await requirePool().connect();
+  try{
+    await c.query('BEGIN');
+    const original=await c.query('SELECT username,role FROM staff_accounts WHERE LOWER(username)=LOWER($1) FOR UPDATE',[username]);
+    if(!original.rowCount){await c.query('ROLLBACK');return null;}
+    if(role==='reviewer'&&original.rows[0].role==='admin'){
+      const admins=(await c.query("SELECT COUNT(*)::int AS n FROM staff_accounts WHERE role='admin'")).rows[0].n+
+        staffUsers().filter(x=>x.role==='admin').length;
+      if(admins<=1)throw Object.assign(new Error('At least one admin must remain.'),{status:400});
+    }
+    if(hash||role)await c.query('UPDATE staff_accounts SET password_hash=COALESCE($1,password_hash),role=COALESCE($2,role),updated_at=now() WHERE LOWER(username)=LOWER($3)',[hash||null,role||null,username]);
+    await c.query('DELETE FROM staff_sessions WHERE LOWER(staff_username)=LOWER($1)',[username]);
+    await c.query('COMMIT');
+  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
+  return getStaffAccount(username);
+}
+async function deleteStaffAccount(username){
+  const c=await requirePool().connect();
+  try{
+    await c.query('BEGIN');
+    const old=await c.query('SELECT username,role FROM staff_accounts WHERE LOWER(username)=LOWER($1) FOR UPDATE',[username]);
+    if(!old.rowCount){await c.query('ROLLBACK');return false;}
+    const n=(await c.query("SELECT COUNT(*)::int AS n FROM staff_accounts WHERE role='admin'")).rows[0].n+
+      staffUsers().filter(x=>x.role==='admin').length;
+    if(old.rows[0].role==='admin'&&n<=1)throw Object.assign(new Error('At least one administrator must remain.'),{status:400});
+    await c.query('DELETE FROM staff_sessions WHERE LOWER(staff_username)=LOWER($1)',[username]);
+    await c.query('DELETE FROM staff_accounts WHERE LOWER(username)=LOWER($1)',[username]);
+    await c.query('COMMIT');return true;
+  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
+}
 module.exports={PROGRAMS,initDatabase,ready,createDraft,getDraft,updateDraft,deleteDraft,createApplication,getApplicationForReceipt,
-  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState};
+  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState,
+  updateApplication,deleteApplication,pendingSheetDeletions,confirmSheetDeletion,listApplicantsForPdf,
+  getStaffAccount,listStaffAccounts,createStaffAccount,updateStaffAccount,deleteStaffAccount};

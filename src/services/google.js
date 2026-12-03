@@ -30,4 +30,25 @@ async function syncApplication(id) {
     return {ok:false,reason:'sync_failed'};
   }
 }
-module.exports={syncApplication,configured};
+
+async function deleteApplication(reference,programKey) {
+  if(!configured()) return {ok:false,reason:'not_configured'};
+  const url=new URL(process.env.GOOGLE_APPS_SCRIPT_URL);
+  if(url.protocol!=='https:'||url.hostname!=='script.google.com') return {ok:false,reason:'invalid_endpoint'};
+  const request={action:'delete_application',secret:process.env.GOOGLE_APPS_SCRIPT_SECRET,reference,programKey};
+  try{
+    let response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),redirect:'manual',signal:AbortSignal.timeout(12000)});
+    if([301,302,303].includes(response.status)&&response.headers.get('location')){
+      const target=new URL(response.headers.get('location'),url);
+      if(target.protocol!=='https:'||!['script.googleusercontent.com','script.google.com'].includes(target.hostname))throw Error('Unexpected Google redirect.');
+      response=await fetch(target,{redirect:'manual',signal:AbortSignal.timeout(12000)});
+    }
+    const result=JSON.parse(await response.text());
+    if(!response.ok||!result.ok)throw Error('Google did not confirm removal.');
+    return {ok:true};
+  }catch(error){
+    console.error('Google Sheets deletion failed',reference,error.message);
+    return {ok:false,reason:'delete_failed'};
+  }
+}
+module.exports={syncApplication,deleteApplication,configured};

@@ -10,7 +10,7 @@ async function api(path,options={}){
   const json=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(json.message||'Request failed'),{status:r.status});return json;
 }
 function visible(active){$('staff-login-section').hidden=active;$('staff-dashboard').hidden=!active;$('staff-logout').hidden=!active;$('staff-current').textContent=active?`${session.username} · ${session.role}`:'';
-  $('staff-export').hidden=!active||session.role!=='admin';$('staff-sync').hidden=!active||session.role!=='admin';$('staff-audit-section').hidden=!active||session.role!=='admin';}
+  $('staff-export').hidden=!active||session.role!=='admin';$('staff-sync').hidden=!active||session.role!=='admin';$('staff-audit-section').hidden=!active||session.role!=='admin';window.pesoAdminUpgrade?.onSession?.();}
 function create(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function metric(label,value){const div=create('div',undefined,'staff-stat');div.append(create('span',label),create('strong',String(value)));return div;}
 function renderBars(id,rows,namemap){const root=$(id);root.replaceChildren();const max=Math.max(1,...rows.map(r=>Number(r.count)||0));if(!rows.length){root.append(create('p','No applications yet.'));return;}
@@ -39,7 +39,7 @@ async function showDetail(id){try{const response=await api('/api/staff/applicati
     const data=create('div',undefined,'staff-detail-fields');for(const [key,value] of Object.entries(app.data||{})){if(!value||Array.isArray(value)&&!value.length)continue;detailItem(data,key.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2'),value);}root.append(data);
     if(app.signatureData){root.append(create('h3','Applicant signature'));const img=create('img');img.src=app.signatureData;img.alt='Applicant-provided signature';img.className='staff-detail-signature';root.append(img);}
     $('staff-status-form').elements.status.value=app.status;$('staff-status-form').elements.note.value='';
-    const restricted=$('staff-status-form').querySelector('[data-admin-only]');restricted.disabled=session.role!=='admin';$('staff-detail-dialog').showModal();
+    const restricted=$('staff-status-form').querySelector('[data-admin-only]');restricted.disabled=session.role!=='admin';$('staff-detail-dialog').showModal();window.pesoAdminUpgrade?.onApplicantOpen?.(id);
   }catch(error){message(error.message);}}
 $('staff-login-form').addEventListener('submit',async event=>{event.preventDefault();const button=event.target.querySelector('button[type=submit]');button.disabled=true;
   try{const f=new FormData(event.target);session=await api('/api/staff/login',{method:'POST',body:JSON.stringify({username:f.get('username'),password:f.get('password')})});event.target.reset();$('staff-login-message').textContent='';visible(true);await refresh();}
@@ -52,9 +52,10 @@ $('staff-next').addEventListener('click',()=>{if(page*20<total)page++;loadList()
 $('staff-detail-close').addEventListener('click',()=>$('staff-detail-dialog').close());
 $('staff-detail-dialog').addEventListener('click',e=>{if(e.target===$('staff-detail-dialog'))$('staff-detail-dialog').close();});
 $('staff-status-form').addEventListener('submit',async event=>{event.preventDefault();if(!currentId)return;const f=new FormData(event.target);
-  try{await api('/api/staff/applications/'+currentId,{method:'PATCH',body:JSON.stringify({status:f.get('status'),note:f.get('note')})});$('staff-detail-dialog').close();message('Review status updated and recorded in staff activity.');await refresh();}
+  try{await api('/api/staff/applications/'+currentId,{method:'PATCH',body:JSON.stringify({status:f.get('status'),note:f.get('note')})});$('staff-detail-dialog').close();message('Review status updated. Google Sheets sync is attempted immediately.');await refresh();}
   catch(e){message(e.message);}});
 $('staff-export').addEventListener('click',async()=>{try{const response=await fetch('/api/staff/export.csv?'+filters(),{credentials:'same-origin'});if(!response.ok)throw Error('CSV export failed.');const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='TUPAD-Applications.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}catch(e){message(e.message);}});
-$('staff-sync').addEventListener('click',async()=>{const btn=$('staff-sync');btn.disabled=true;try{const r=await api('/api/staff/sync-sheets',{method:'POST'});message(`Google Sheets sync: ${r.synced} completed, ${r.failed} failed. Review the connection if failures remain.`);await refresh();}catch(e){message(e.message);}finally{btn.disabled=false;}});
+$('staff-sync').addEventListener('click',async()=>{const btn=$('staff-sync');btn.disabled=true;try{const r=await api('/api/staff/sync-sheets',{method:'POST'});message(`Sheets: ${r.synced} updated, ${r.failed} failed, ${r.deleted||0} deleted, ${r.deletionFailed||0} deletions pending.`);await refresh();}catch(e){message(e.message);}finally{btn.disabled=false;}});
+window.pesoAdminState={getSession:()=>session,getCurrentId:()=>currentId,refresh,showDetail,message};
 api('/api/staff/me').then(r=>{session=r;visible(true);return refresh();}).catch(()=>{session=null;visible(false);});
 })();

@@ -51,3 +51,19 @@ CREATE TABLE IF NOT EXISTS audit_log (
   happened_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_audit_date ON audit_log(happened_at DESC);
+
+-- Staff identities added by PESO administrators; Railway-managed staff remain separate.
+CREATE TABLE IF NOT EXISTS staff_accounts (
+  username text PRIMARY KEY,
+  password_hash text NOT NULL,
+  role text NOT NULL CHECK (role IN ('admin','reviewer')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_accounts_username_ci ON staff_accounts (LOWER(username));
+-- Retryable Google reporting-copy deletions. No applicant personal data is stored here.
+CREATE TABLE IF NOT EXISTS sheet_deletion_queue (
+  reference_number text PRIMARY KEY,
+  program_key text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
