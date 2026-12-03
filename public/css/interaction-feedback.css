@@ -1,0 +1,30 @@
+/* Unified interaction feedback for TUPAD public pages.
+   Feedback acknowledges a click; it does NOT signal that a form was submitted. */
+.tap-feedback-target { position:relative; -webkit-tap-highlight-color:transparent; }
+.tap-feedback-target.is-pressing:not(:disabled) { filter:brightness(.9) saturate(1.08); }
+.tap-feedback-target.just-clicked { animation:tap-feedback-pulse .48s ease-out; }
+.tap-feedback-marker {
+  position:absolute; z-index:20; top:-9px; right:-8px;
+  width:25px; height:25px; border-radius:50%;
+  display:grid; place-items:center; pointer-events:none;
+  border:2px solid #fff; background:#0b997b; color:white;
+  box-shadow:0 3px 11px rgba(8,69,70,.32);
+  font:900 15px/1 Arial,sans-serif;
+  animation:tap-feedback-pop .68s cubic-bezier(.15,.8,.23,1);
+}
+.tap-feedback-marker.is-pending { background:#1774ad; font-size:18px; }
+@keyframes tap-feedback-pulse {
+  0% { filter:brightness(.9); }
+  40% { filter:brightness(1.16); }
+  100% { filter:brightness(1); }
+}
+@keyframes tap-feedback-pop {
+  0% { opacity:0; transform:translateY(5px) scale(.35); }
+  34% { opacity:1; transform:translateY(-2px) scale(1.18); }
+  65% { transform:scale(1); }
+  100% { opacity:1; transform:scale(1); }
+}
+button[aria-busy="true"] { cursor:progress; }
+@media (prefers-reduced-motion:reduce) {
+  .tap-feedback-target.just-clicked,.tap-feedback-marker { animation:none!important; }
+}
