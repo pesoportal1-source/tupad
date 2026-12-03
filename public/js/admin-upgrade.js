@@ -7,6 +7,7 @@ const toast=msg=>bridge()?.message(msg);
 const panels=[...document.querySelectorAll('.staff-panel')];
 const tabs=[...document.querySelectorAll('.staff-tab')];
 let activeTab='overview';
+let reportPage=1,reportTotal=0,reportApplied=false,reportRequest=0;
 async function api(path,options={}){
   const session=current();
   if(!session)throw Error('Please sign in again.');
@@ -28,6 +29,7 @@ function selectTab(key){
     tab.classList.toggle('is-active',on);
     tab.setAttribute('aria-current',on?'page':'false');
   }
+  if(key==='reports'&&reportApplied)void loadReportList().catch(e=>toast(e.message));
   if(key==='users')void loadUsers().catch(e=>toast(e.message));
   if(key==='applicants')void bridge()?.refresh().catch(e=>toast(e.message));
 }
@@ -64,6 +66,7 @@ $('staff-edit-form').addEventListener('submit',async e=>{
       {method:'PATCH',body:JSON.stringify(updates)});
     $('staff-detail-dialog').close();
     await bridge().refresh();
+    if(reportApplied)await loadReportList();
     toast(result.sheetsSynced?'Applicant saved and synced to Google Sheets.':'Applicant saved. Google Sheets sync is pending/failed; use Sync Google Sheets to retry.');
   }catch(error){toast(error.message);}
   finally{button.disabled=false;}
@@ -76,6 +79,7 @@ $('staff-delete-applicant').addEventListener('click',async()=>{
     const result=await api('/api/staff/applications/'+encodeURIComponent(id),{method:'DELETE'});
     $('staff-detail-dialog').close();
     await bridge().refresh();
+    if(reportApplied)await loadReportList();
     toast(result.sheetsDeleted?'Applicant deleted from database and Google Sheets.':'Applicant deleted from database. Google Sheets removal is queued; use Sync Google Sheets to retry.');
   }catch(error){toast(error.message);}
   finally{button.disabled=false;}
@@ -85,19 +89,114 @@ function download(blob,name){
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-$('staff-pdf-form').addEventListener('submit',async e=>{
-  e.preventDefault();
+// The Applicants tab is an interactive, paginated view of the exact PDF filter set.
+const reportForm=$('staff-pdf-form');
+function selectedReportFilters(){
   const qs=new URLSearchParams();
-  for(const [key,value] of new FormData(e.target))if(String(value).trim())qs.set(key,String(value).trim());
-  if(![...qs].length){toast('Choose at least one PDF filter.');return;}
-  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Generating PDF…';
+  for(const [key,value] of new FormData(reportForm)){
+    if(String(value).trim())qs.set(key,String(value).trim());
+  }
+  return qs;
+}
+function emptyReport(message){
+  const root=$('staff-report-rows');
+  root.replaceChildren();
+  const tr=document.createElement('tr'),td=document.createElement('td');
+  td.colSpan=7;td.textContent=message;tr.append(td);root.append(tr);
+}
+function renderReportRows(rows){
+  const root=$('staff-report-rows');
+  root.replaceChildren();
+  if(!rows.length){emptyReport('No applicants match these filters.');return;}
+  for(const item of rows){
+    const tr=document.createElement('tr');
+    for(const value of [item.name,item.gender,item.age,item.address,item.contactNumber,item.program]){
+      const td=document.createElement('td');
+      td.textContent=String(value??'—');
+      td.title=td.textContent;
+      tr.append(td);
+    }
+    const actions=document.createElement('td');
+    actions.className='staff-report-row-actions';
+    const edit=document.createElement('button');
+    edit.type='button';edit.textContent='Edit';edit.className='staff-report-edit';
+    edit.addEventListener('click',async()=>{
+      try{
+        await bridge()?.showDetail(item.id);
+        $('staff-edit-form').querySelector('[name="surname"]')?.focus();
+      }catch(error){toast(error.message);}
+    });
+    const del=document.createElement('button');
+    del.type='button';del.textContent='Delete';del.className='staff-danger staff-report-delete';
+    del.addEventListener('click',async()=>{
+      if(!confirm('Permanently delete '+item.name+'? The Google Sheets copy will be removed or queued for retry.'))return;
+      del.disabled=true;
+      try{
+        const result=await api('/api/staff/applications/'+encodeURIComponent(item.id),{method:'DELETE'});
+        toast(result.sheetsDeleted?'Applicant deleted from PostgreSQL and Google Sheets.':'Applicant deleted from PostgreSQL. Google Sheets deletion queued for retry.');
+        await bridge()?.refresh();
+        await loadReportList();
+      }catch(error){toast(error.message);}
+      finally{del.disabled=false;}
+    });
+    actions.append(edit,del);tr.append(actions);root.append(tr);
+  }
+}
+async function loadReportList(){
+  if(!reportApplied)return;
+  const qs=selectedReportFilters();
+  if(![...qs].length){resetReportView();return;}
+  qs.set('page',String(reportPage));
+  const token=++reportRequest;
+  $('staff-report-message').textContent='Loading matching applicants…';
+  const result=await api('/api/staff/filtered-applicants?'+qs);
+  if(token!==reportRequest)return;
+  reportTotal=result.total;
+  if(reportPage>1&&reportTotal<=(reportPage-1)*25){
+    reportPage=Math.max(1,Math.ceil(reportTotal/25));
+    return loadReportList();
+  }
+  renderReportRows(result.rows);
+  const pages=Math.max(1,Math.ceil(reportTotal/25));
+  $('staff-report-count').textContent=reportTotal+' matching applicants';
+  $('staff-report-page-number').textContent='Page '+reportPage+' of '+pages;
+  $('staff-report-prev').disabled=reportPage<=1;
+  $('staff-report-next').disabled=reportPage>=pages;
+  $('staff-report-message').textContent=reportTotal?'Showing '+result.rows.length+' of '+reportTotal+' applicants. Edit and Delete act on the database and Google Sheets copy.':'No applicants matched the selected filters.';
+}
+function resetReportView(){
+  ++reportRequest;reportApplied=false;reportPage=1;reportTotal=0;
+  $('staff-report-count').textContent='Choose your filters';
+  $('staff-report-page-number').textContent='Page 1 of 1';
+  $('staff-report-prev').disabled=true;$('staff-report-next').disabled=true;
+  $('staff-report-message').textContent='Choose at least one filter to display applicants.';
+  emptyReport('Apply a filter to see applicants.');
+}
+reportForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(![...selectedReportFilters()].length){
+    toast('Select at least one Program, Barangay, Gender or Age filter.');
+    resetReportView();
+    return;
+  }
+  reportPage=1;reportApplied=true;
+  try{await loadReportList();}catch(error){$('staff-report-message').textContent=error.message;toast(error.message);}
+});
+reportForm.addEventListener('reset',()=>{resetReportView();});
+$('staff-report-prev').addEventListener('click',()=>{if(reportPage>1){reportPage--;void loadReportList().catch(e=>toast(e.message));}});
+$('staff-report-next').addEventListener('click',()=>{if(reportPage*25<reportTotal){reportPage++;void loadReportList().catch(e=>toast(e.message));}});
+$('staff-report-download').addEventListener('click',async()=>{
+  const qs=selectedReportFilters();
+  if(![...qs].length){toast('Select at least one filter before downloading a PDF.');return;}
+  const btn=$('staff-report-download'),label=btn.textContent;
+  btn.disabled=true;btn.textContent='Generating PDF…';
   try{
-    const r=await fetch('/api/staff/export-applicants.pdf?'+qs,{credentials:'same-origin'});
-    if(!r.ok){const error=await r.json().catch(()=>({}));throw Error(error.message||'PDF report failed.');}
-    download(await r.blob(),'TUPAD-Applicants-Filtered.pdf');
-    toast('Filtered six-column PDF generated.');
-  }catch(err){toast(err.message);}
-  finally{btn.disabled=false;btn.textContent='Download PDF';}
+    const response=await fetch('/api/staff/export-applicants.pdf?'+qs,{credentials:'same-origin'});
+    if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(error.message||'PDF download failed.');}
+    download(await response.blob(),'TUPAD-Applicants-Filtered.pdf');
+    toast('Filtered portrait PDF generated.');
+  }catch(error){toast(error.message);}
+  finally{btn.disabled=false;btn.textContent=label;}
 });
 const userForm=$('staff-user-form');
 userForm.elements.password.required=true;
