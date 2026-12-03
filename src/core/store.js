@@ -296,4 +296,6 @@ async function deleteStaffAccount(username){
   }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
 }
 module.exports={PROGRAMS,initDatabase,ready,createDraft,getDraft,updateDraft,deleteDraft,createApplication,getApplicationForReceipt,
-  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState};
+  applicationDetailByReference,createSession,getSession,endSession,logAudit,summary,listApplications,listExport,applicationDetail,changeStatus,getAudit,pendingSheetRecords,setSheetsState,
+  updateApplication,deleteApplication,pendingSheetDeletions,confirmSheetDeletion,listApplicantsForPdf,
+  getStaffAccount,listStaffAccounts,createStaffAccount,updateStaffAccount,deleteStaffAccount};
