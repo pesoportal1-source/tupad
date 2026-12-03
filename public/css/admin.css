@@ -24,3 +24,24 @@
 @media(max-width:820px){.staff-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:570px){.staff-admin-grid{grid-template-columns:1fr}.staff-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.staff-tab{padding:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.staff-tab{transition:none}}
+
+/* v12: compact, single-line Applicants results with fixed office filter lists */
+.staff-report-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.staff-report-help{max-width:960px}
+.staff-report-actions{margin-top:2px}
+.staff-report-scroll{border:1px solid #e0eaf1;border-radius:12px}
+.staff-report-table{min-width:1080px;table-layout:fixed}
+.staff-report-table th,.staff-report-table td{padding:11px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.staff-report-table th:nth-child(1){width:18%}
+.staff-report-table th:nth-child(2){width:8%}
+.staff-report-table th:nth-child(3){width:5%}
+.staff-report-table th:nth-child(4){width:25%}
+.staff-report-table th:nth-child(5){width:13%}
+.staff-report-table th:nth-child(6){width:17%}
+.staff-report-table th:nth-child(7){width:14%}
+.staff-report-row-actions{overflow:visible!important;white-space:nowrap}
+.staff-report-row-actions button{padding:7px 9px!important;font-size:12px;min-height:34px}
+.staff-report-delete{margin-left:5px!important}
+.staff-report-pagination{margin-top:18px}
+@media(max-width:950px){.staff-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.staff-report-filters{grid-template-columns:1fr}.staff-report-actions{flex-direction:column;align-items:stretch}.staff-report-actions button{width:100%}}
