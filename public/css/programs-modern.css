@@ -115,3 +115,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f0
 }
 @media(max-width:360px){.compact-search{flex-basis:100%}.compact-count{order:3}.compact-guidance{order:2}.compact-hero p{font-size:10px}.program-tile__meta h3{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.program-tile,.flip-trigger--front img{transition:none}}
+
+/* A quiet, persistent indication that a poster has already been opened. */
+.program-tile.is-viewed::after {
+  content:"✓ Viewed";
+  position:absolute; top:10px; right:10px; z-index:5;
+  padding:4px 6px; border-radius:999px; pointer-events:none;
+  background:#ebfff8; color:#056e59; border:1px solid #9ce7c8;
+  box-shadow:0 2px 7px #043d2b24; font:800 9px/1.2 Roboto,Arial,sans-serif;
+}
+.program-tile.is-selected { border-color:#16a58d; box-shadow:0 0 0 3px #16a58d37,0 12px 23px #173b5120; }
+.program-tile.is-selected .flip-trigger--front img { filter:brightness(.91); }
+@media(max-width:430px) { .program-tile.is-viewed::after { top:6px;right:6px;padding:3px 4px;font-size:8px; } }
