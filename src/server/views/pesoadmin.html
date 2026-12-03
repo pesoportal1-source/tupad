@@ -6,8 +6,8 @@
   <title>PESO Staff Dashboard | TUPAD Rosario</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/admin.css">
-  <script src="/js/admin.js" defer></script>
+  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/admin.css?v=11">
+  <script src="/js/admin.js" defer></script><script src="/js/admin-upgrade.js?v=11" defer></script>
 </head>
 <body class="staff-page">
   <header class="staff-header">
@@ -27,8 +27,17 @@
     </section>
     <section id="staff-dashboard" hidden>
       <div class="staff-intro"><div><h1>Application Overview</h1><p>Private review workspace — submission is not an approval or guarantee of benefits.</p></div><div class="staff-actions"><button id="staff-refresh" type="button">Refresh</button><button id="staff-sync" type="button" hidden>Sync Google Sheets</button><button id="staff-export" type="button" hidden>Export CSV</button></div></div>
+<nav class="staff-tabs" aria-label="Administrator sections">
+  <button type="button" class="staff-tab is-active" data-section="overview">Overview</button>
+  <button type="button" class="staff-tab" data-section="applicants">View all applicants</button>
+  <button type="button" class="staff-tab" data-section="reports">Download PDF</button>
+  <button type="button" class="staff-tab admin-tab-only" data-section="users" hidden>Admin users</button>
+  <button type="button" class="staff-tab admin-tab-only" data-section="audit" hidden>Activity</button>
+</nav>
+<div class="staff-panel" data-panel="overview">
       <div class="staff-stats" id="staff-stats" aria-label="Application summary"></div>
       <div class="staff-charts"><section class="staff-surface"><h2>Applications by program</h2><div id="program-chart"></div></section><section class="staff-surface"><h2>Applications by barangay</h2><div id="barangay-chart"></div></section></div>
+<div class="staff-panel" data-panel="applicants" hidden>
       <section class="staff-surface">
         <div class="staff-subhead"><h2>Applications</h2><span id="staff-list-count" aria-live="polite"></span></div>
         <form id="staff-filter-form" class="staff-filters">
@@ -40,13 +49,67 @@
         <div class="staff-table-scroll"><table class="staff-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Program</th><th>Barangay</th><th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody id="staff-rows"></tbody></table></div>
         <div class="staff-pagination"><button id="staff-previous" type="button">Previous</button><span id="staff-page-number">Page 1</span><button id="staff-next" type="button">Next</button></div>
       </section>
+</div>
+<div class="staff-panel" data-panel="reports" hidden>
+  <section class="staff-surface"><h2>Applicants PDF report</h2>
+    <p>Choose at least one filter. The PDF is portrait and contains only Name, Gender, Age, Address, Program Selected, and Contact Number.</p>
+    <form id="staff-pdf-form" class="staff-admin-grid">
+      <label>Program<select name="program">
+        <option value="">All programs</option><option value="skillpass">SkillPass</option><option value="tropa">Tropa Negosyo Trabaho</option>
+        <option value="sagip">Sagip-Trabaho</option><option value="kahanap">KaHanap</option><option value="match">Match Fund-LGU</option>
+        <option value="tulong">Tulong-Aral</option><option value="dagat">Trabahong-Dagat</option>
+      </select></label>
+      <label>Barangay<input name="barangay" maxlength="80" placeholder="Barangay name"></label>
+      <label>Gender<input name="gender" maxlength="40" placeholder="Male / Female"></label>
+      <label>Age<input name="age" type="number" min="0" max="120" placeholder="Exact age"></label>
+      <div class="staff-inline-actions"><button class="staff-primary" type="submit">Download PDF</button><button type="reset">Reset</button></div>
+    </form>
+  </section>
+</div>
+<div class="staff-panel" data-panel="users" hidden>
+  <section class="staff-surface"><h2>Staff account management</h2>
+    <p>Only an authorized admin can create, edit, or delete additional staff accounts. Railway-managed accounts stay in Railway Variables.</p>
+    <form id="staff-user-form" class="staff-admin-grid">
+      <input name="originalUsername" type="hidden">
+      <label>Username<input name="username" required maxlength="40" pattern="[A-Za-z0-9._-]{3,40}"></label>
+      <label>Role<select name="role"><option value="admin">Administrator</option><option value="reviewer">Reviewer</option></select></label>
+      <label>Password<input name="password" type="password" minlength="12" maxlength="200" placeholder="12 characters minimum"></label>
+      <div class="staff-inline-actions"><button type="submit" class="staff-primary" id="staff-user-save">Create user</button><button id="staff-user-cancel" type="button" hidden>Cancel edit</button></div>
+    </form>
+    <div class="staff-table-scroll"><table class="staff-table"><thead><tr><th>Username</th><th>Role</th><th>Managed by</th><th>Actions</th></tr></thead><tbody id="staff-user-rows"></tbody></table></div>
+  </section>
+</div>
+<div class="staff-panel" data-panel="audit" hidden>
       <section class="staff-surface" id="staff-audit-section" hidden><h2>Recent staff activity</h2><div class="staff-table-scroll"><table class="staff-table"><thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead><tbody id="staff-audit-rows"></tbody></table></div></section>
+</div>
     </section>
   </main>
   <dialog id="staff-detail-dialog" class="staff-dialog" aria-labelledby="staff-detail-title">
     <div class="staff-dialog-header"><div><h2 id="staff-detail-title">Applicant record</h2><small id="staff-detail-reference"></small></div><button id="staff-detail-close" type="button" aria-label="Close application details">✕</button></div>
     <div id="staff-detail-body"></div>
     <form id="staff-status-form"><h3>Update PESO review status</h3><label>Review result<select name="status" required><option value="for_review">For Review</option><option value="duplicate_review">Possible Duplicate — Needs Review</option><option value="verified">Verified</option><option value="needs_clarification">Needs Clarification</option><option value="declined">Declined</option><option value="rejected_duplicate" data-admin-only="true">Rejected Duplicate</option></select></label><label>Internal reason (optional)<textarea name="note" rows="2" maxlength="300" placeholder="Reason for this review decision"></textarea></label><button type="submit" class="staff-primary">Save review decision</button></form>
+<form id="staff-edit-form" class="staff-edit-form" hidden><h3>Edit applicant entry</h3>
+<div class="staff-admin-grid">
+<label>Program<select name="programKey">
+<option value="skillpass">SkillPass</option><option value="tropa">Tropa Negosyo Trabaho</option>
+<option value="sagip">Sagip-Trabaho</option><option value="kahanap">KaHanap</option>
+<option value="match">Match Fund-LGU</option><option value="tulong">Tulong-Aral</option>
+<option value="dagat">Trabahong-Dagat</option></select></label>
+<label>Surname<input name="surname" required maxlength="80"></label>
+<label>First name<input name="firstName" required maxlength="80"></label>
+<label>Middle name<input name="middleName" maxlength="80"></label>
+<label>Suffix<input name="suffix" maxlength="20"></label>
+<label>Gender<input name="gender" maxlength="40"></label>
+<label>Date of birth<input name="dateOfBirth" type="date" required></label>
+<label>Contact number<input name="contactNumber" maxlength="30"></label>
+<label>Email<input name="email" type="email" maxlength="120"></label>
+<label>Street / Village<input name="addressStreet" maxlength="120"></label>
+<label>Barangay<input name="addressBarangay" maxlength="80"></label>
+<label>Municipality / City<input name="addressCity" maxlength="80"></label>
+<label>Province<input name="addressProvince" maxlength="80"></label>
+</div><div class="staff-inline-actions"><button class="staff-primary" type="submit">Save applicant changes</button>
+<button type="button" id="staff-delete-applicant" class="staff-danger">Delete applicant</button></div>
+</form>
   </dialog>
   <p class="staff-toast" id="staff-message" role="status" aria-live="polite"></p>
 </body>
