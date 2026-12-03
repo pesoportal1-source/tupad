@@ -100,6 +100,7 @@ $('staff-pdf-form').addEventListener('submit',async e=>{
   finally{btn.disabled=false;btn.textContent='Download PDF';}
 });
 const userForm=$('staff-user-form');
+userForm.elements.password.required=true;
 function resetUserForm(){
   userForm.reset();
   userForm.elements.originalUsername.value='';
