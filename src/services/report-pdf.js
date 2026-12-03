@@ -23,7 +23,7 @@ function lines(value,chars){
 function createApplicantsTablePdf(rows,applied={}){
   const columns=[
     ['name','Name',120,25],['gender','Gender',44,9],['age','Age',29,4],
-    ['address','Address',143,30],['contactNumber','Contact number',83,17],['program','Program selected',116,24]
+    ['address','Address',143,30],['contactNumber','Contact Number',83,17],['program','Program Selected',116,24]
   ];
   const width=columns.reduce((a,c)=>a+c[2],0),left=28,rowHeight=12,pages=[];
   let y,stream=[],page=1;
