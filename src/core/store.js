@@ -157,7 +157,7 @@ async function getAudit(limit=100) {
   return r.rows;
 }
 async function pendingSheetRecords(limit=25) {
-  const result=await requirePool().query("SELECT id FROM applications WHERE sheets_state IN ('pending','failed') ORDER BY created_at LIMIT $1",[limit]);
+  const result=await requirePool().query("SELECT id FROM applications WHERE sheets_state IN ('pending','failed','disabled') ORDER BY created_at LIMIT $1",[limit]);
   return result.rows.map(r=>r.id);
 }
 async function setSheetsState(id,state) {
