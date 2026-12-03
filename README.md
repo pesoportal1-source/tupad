@@ -1,3 +1,13 @@
+## Public URLs (clean routes)
+
+- `/` — landing page
+- `/programs` — choose a TUPAD pathway
+- `/register?program=skillpass` — official PESO application (program key retained)
+- `/privacy` — applicant privacy notice
+- `/pesoadmin` — staff login (authentication required; never linked from public pages)
+
+Old `.html` bookmarks redirect to these paths. Removing `.html` does not make a page secure; protected data remains behind staff authentication and authorization.
+
 # TUPAD Applicant Portal v8 — Modern Responsive Design
 
 **What's new:** Corrected **Disadvantaged/Displaced Workers** wording; updated the landing page, seven-program catalog, and all four registration-step layouts. Form fields, database, staff sign-in, and application APIs are unchanged.
@@ -62,10 +72,10 @@ The `package.json` and `server.js` must be at the **GitHub repository root**. Up
 | URL | Screen |
 | --- | --- |
 | `/` | Landing page |
-| `/programs.html` | Program selection and flip cards |
-| `/registration.html?program=skillpass` | Existing four-page applicant form |
+| `/programs` | Program selection and flip cards |
+| `/register?program=skillpass` | Existing four-page applicant form |
 | `/pesoadmin` | Staff login and administration |
-| `/privacy.html` | Draft privacy notice — requires PESO approval |
+| `/privacy` | Draft privacy notice — requires PESO approval |
 | `/health` | Service readiness as JSON |
 
 ## Checking the refactor
@@ -84,7 +94,7 @@ When `/health` reports `databaseReady:false`, the public pages can load, but reg
 
 ## v7 visual and staff entry update (December 2026)
 
-- The landing page uses the existing Rosario/PESO seals and local program posters with a new full-width responsive blue comic-style layout. The **Register Now** link goes to `/programs.html` in the **same browser tab**.
+- The landing page uses the existing Rosario/PESO seals and local program posters with a new full-width responsive blue comic-style layout. The **Register Now** link goes to `/programs` in the **same browser tab**.
 - Staff sign-in is accessible at `/pesoadmin`, with the HTML stored outside the publicly served directory (`src/server/views/pesoadmin.html`). The previous `/admin.html` URL responds with 404, and the public program-selection page no longer links to staff login.
 - **Privacy/security:** A hidden link or secret URL does not secure staff data. Staff login, authenticated API requests, CSRF protection and role restrictions remain in place; only authorize trusted PESO staff. Keep admin credentials in Railway Variables. The plaintext password is not stored in the project and cannot be derived from the password hash.
 - **No database migration:** Existing PostgreSQL tables, app/form field names, API URLs, staff session logic and Google integration are unchanged.
