@@ -51,3 +51,61 @@
  .showcase__sticker span{font-size:10px}
  .hero__quick-facts{justify-content:center}
 }
+
+
+/* v14: Match the clean white "07 Flagship Innovations" card throughout the portal. */
+.showcase__sticker--clean{
+  position:absolute;
+  top:2%;
+  right:0;
+  z-index:4;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px,1.15vw,18px);
+  width:clamp(180px,16.5vw,242px);
+  min-height:clamp(82px,7.7vw,112px);
+  height:auto;
+  aspect-ratio:auto;
+  padding:15px 20px;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(237,247,252,.95));
+  box-shadow:0 12px 27px rgba(22,79,112,.16),inset 0 1px 0 #fff;
+  color:#104562;
+  text-align:left;
+  transform:none;
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.showcase__sticker--clean strong{
+  flex:0 0 auto;
+  font-family:'Bebas Neue',Impact,sans-serif;
+  font-weight:400;
+  font-size:clamp(52px,5vw,72px);
+  line-height:.88;
+  letter-spacing:.015em;
+  color:#0d5375;
+}
+.showcase__sticker--clean span{
+  display:block;
+  font-family:Roboto,Arial,sans-serif;
+  font-size:clamp(11px,1.02vw,15px);
+  line-height:1.18;
+  letter-spacing:.045em;
+  color:#285066;
+  font-weight:900;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .showcase__sticker--clean{top:3%;right:1%;gap:10px;width:168px;min-height:78px;padding:11px 12px;border-radius:16px}
+  .showcase__sticker--clean strong{font-size:48px}
+  .showcase__sticker--clean span{font-size:10px;line-height:1.2}
+}
+@media(max-width:420px){
+  .showcase__sticker--clean{width:150px;gap:9px;min-height:70px;padding:10px;border-radius:15px}
+  .showcase__sticker--clean strong{font-size:44px}
+  .showcase__sticker--clean span{font-size:9px}
+}
