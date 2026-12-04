@@ -18,18 +18,6 @@
   const closeButton = document.getElementById('compact-detail-close');
   let currentIndex = 0;
   let returnFocusTo = null;
-  // Keep a visible 'Viewed' marker for posters opened during this browser tab.
-  const viewedKey='tupadViewedPrograms';
-  let viewed=new Set();
-  try {
-    const saved=JSON.parse(sessionStorage.getItem(viewedKey) || '[]');
-    if(Array.isArray(saved)) viewed=new Set(saved.filter(key=>Object.hasOwn(programNames,key)));
-  } catch {}
-  cards.forEach(card=>{
-    if(viewed.has(card.querySelector('[data-program]')?.dataset.program))card.classList.add('is-viewed');
-  });
-
-
   // Original poster URLs remain as fallbacks when an office image is unavailable.
   document.querySelectorAll('img[data-fallback]').forEach(img => {
     img.addEventListener('error', () => {
@@ -49,10 +37,6 @@
       item.classList.toggle('is-selected',selected);
       item.querySelector('.flip-trigger--front')?.setAttribute('aria-pressed',String(selected));
     });
-    viewed.add(key);
-    card.classList.add('is-viewed');
-    try {sessionStorage.setItem(viewedKey,JSON.stringify([...viewed]));} catch {}
-
     const image = card.querySelector('.flip-trigger--front img');
     detailTitle.textContent = programNames[key];
     detailDesc.textContent = card.querySelector('.back-desc')?.textContent.trim() || '';
