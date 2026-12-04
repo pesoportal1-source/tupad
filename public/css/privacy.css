@@ -1,0 +1,101 @@
+/* Applicant Data Privacy · Rosario PESO v13
+   Visual presentation only. The approved notice text remains in privacy.html. */
+:root{--privacy-ink:#16374d;--privacy-navy:#0b304a;--privacy-teal:#087b86;--privacy-line:#dce9ee;--privacy-muted:#617e8d}
+body.privacy-page{background:radial-gradient(ellipse at 12% 3%,#cef1fd 0,transparent 30%),linear-gradient(180deg,#f0f9fc 0,#f8fbfc 45%,#f0f7f9 100%);color:var(--privacy-ink);font-family:Roboto,Arial,sans-serif;line-height:1.65}
+.privacy-shell{max-width:1360px;margin:auto;padding:0 clamp(14px,3vw,44px) 34px}
+.privacy-topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px;padding:12px 0}
+.privacy-identity{display:flex;align-items:center;gap:12px;color:var(--privacy-navy);text-decoration:none}
+.privacy-logos{display:flex;align-items:center;gap:5px}
+.privacy-logos img{width:42px;height:42px;object-fit:contain}
+.privacy-identity__copy{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.privacy-identity__copy strong{font:400 26px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.065em}
+.privacy-identity__copy small{color:var(--privacy-muted);font-size:11px;font-weight:700}
+.privacy-topnav{display:flex;align-items:center;gap:15px}
+.privacy-topnav a{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;color:#21566e;text-decoration:none;font-size:13px;font-weight:700;border-radius:12px;transition:background .18s ease}
+.privacy-topnav a:hover{background:#dceff5}
+.privacy-topnav__back{border:1px solid #badbe6;background:#fff;box-shadow:0 4px 10px #154d6014}
+.privacy-hero{isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 235px;align-items:center;min-height:265px;background:linear-gradient(112deg,#0b304b 0,#125476 61%,#0a8b91 100%);border-radius:26px;box-shadow:0 20px 46px #103b5430;color:#fff;padding:clamp(27px,4.6vw,62px) clamp(24px,5vw,70px)}
+.privacy-hero::before{content:'';position:absolute;z-index:-1;inset:0;opacity:.25;background:radial-gradient(circle at 18% 120%,#83e8df,transparent 40%),radial-gradient(circle at 94% 2%,#c1f8e3,transparent 28%)}
+.privacy-hero__content{z-index:1}
+.privacy-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#c0eaf0;font-size:11px;font-weight:800;letter-spacing:.16em}
+.privacy-eyebrow__dot{width:8px;height:8px;background:#61efc1;border-radius:50%;box-shadow:0 0 0 5px #61efc123}
+.privacy-hero h1{max-width:760px;margin:15px 0 15px;font:400 clamp(44px,5.4vw,77px)/.98 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em}
+.privacy-hero h1 span{color:#92edd5}
+.privacy-hero__intro{margin:0;color:#e9f8fb;font-size:clamp(13px,1.14vw,16px)}
+.privacy-hero__intro strong{color:#fff}
+.privacy-hero__quicklinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.privacy-hero__quicklinks a{display:inline-flex;gap:9px;align-items:center;padding:9px 14px;border-radius:999px;border:1px solid #ffffff50;color:#f4feff;background:#ffffff18;text-decoration:none;font-size:12px;font-weight:700;transition:background .18s,transform .18s}
+.privacy-hero__quicklinks a:hover{background:#ffffff36;transform:translateY(-2px)}
+.privacy-hero__illustration{position:relative;display:grid;place-items:center;height:220px}
+.privacy-orbit{position:absolute;width:188px;height:188px;border-radius:50%;border:1px dashed #ffffff65;transform:rotate(18deg)}
+.privacy-orbit--two{width:233px;height:233px;border:1px solid #ffffff26;transform:rotate(-12deg)}
+.privacy-shield{position:relative;z-index:1;display:grid;place-items:center;width:125px;height:150px;clip-path:polygon(50% 0,95% 17%,95% 55%,82% 82%,50% 100%,18% 82%,5% 55%,5% 17%);background:linear-gradient(150deg,#d0f9f2,#88e6d4);box-shadow:0 12px 24px #0c304a40}
+.privacy-shield::after{content:'';position:absolute;inset:7px;clip-path:inherit;background:linear-gradient(150deg,#0b7283,#07516a);z-index:-1}
+.privacy-shield__symbol{color:#eafffb;font:900 68px/1 Roboto,Arial,sans-serif;text-shadow:0 3px 12px #123c5750}
+.privacy-layout{display:grid;grid-template-columns:minmax(205px,250px) minmax(0,1fr);gap:clamp(18px,2.3vw,32px);margin-top:28px;align-items:start}
+.privacy-sidebar{min-width:0;position:sticky;top:20px}
+.privacy-toc{display:flex;flex-direction:column;gap:3px;padding:20px 15px;background:#fff;border:1px solid #dbeaf0;border-radius:19px;box-shadow:0 10px 26px #16496312}
+.privacy-toc__heading{color:#7b95a3;letter-spacing:.16em;font-size:10px;font-weight:900;padding:2px 10px 10px}
+.privacy-toc a{display:flex;align-items:center;gap:11px;min-height:40px;padding:8px 10px;border-radius:10px;text-decoration:none;color:#355972;font-weight:700;font-size:12px;transition:background .17s,color .17s}
+.privacy-toc a span{color:#138c94;font-size:10px;font-weight:900}
+.privacy-toc a:hover,.privacy-toc a:focus-visible{background:#eaf8f8;color:#085b70}
+.privacy-toc .privacy-toc__return{margin-top:14px;border-top:1px solid var(--privacy-line);border-radius:0;padding-top:16px;color:#167688}
+.privacy-content{display:flex;flex-direction:column;gap:14px;min-width:0}
+.privacy-alert{scroll-margin-top:18px;display:flex;align-items:flex-start;gap:16px;padding:clamp(18px,2.7vw,27px);background:#fff9eb;border:1px solid #f1dab0;border-left:5px solid #e5a43b;border-radius:17px;box-shadow:0 6px 18px #8261290e}
+.privacy-alert__icon{flex:none;display:grid;place-items:center;width:35px;height:35px;background:#f6dda4;color:#79510f;border-radius:11px;font-weight:900;font-size:21px}
+.privacy-alert__label{color:#a76a12;font-size:10px;font-weight:900;letter-spacing:.15em}
+.privacy-alert h2{font:400 clamp(24px,2.5vw,31px)/1.1 'Bebas Neue',Impact,sans-serif;margin:5px 0 7px;color:#5e431b;letter-spacing:.02em}
+.privacy-alert p{margin:0;color:#604c30;font-size:13px;line-height:1.65}
+.privacy-card{scroll-margin-top:18px;position:relative;overflow:hidden;background:#fff;border:1px solid var(--privacy-line);border-radius:18px;padding:clamp(20px,2.5vw,29px);box-shadow:0 9px 24px #1242590c;transition:transform .18s ease,box-shadow .18s ease}
+.privacy-card:hover{transform:translateY(-2px);box-shadow:0 13px 30px #12425916}
+.privacy-card__heading{display:flex;align-items:center;gap:14px;margin-bottom:11px}
+.privacy-card__number{flex:none;display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#e2f5f7;color:#087e89;font:400 25px/1 'Bebas Neue',Impact,sans-serif}
+.privacy-card__kicker{display:block;margin:0 0 2px;color:#18868d;font-weight:900;letter-spacing:.13em;font-size:10px}
+.privacy-card h2{margin:0;font:400 clamp(23px,2.35vw,30px)/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.025em;color:#123c55}
+.privacy-card>p{margin:0 0 0 59px;color:#486476;font-size:14px;line-height:1.75}
+.privacy-law{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0 59px;padding:17px;border-radius:13px;background:#ecf8f7;border:1px solid #d4ece8}
+.privacy-law__mark{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;background:#087c80;color:#fff;font-size:20px;font-weight:800}
+.privacy-law p{margin:0;font-size:13px;color:#2c5b63;line-height:1.6}
+.privacy-bottom{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:28px 0 0;color:#3c6778}
+.privacy-bottom>div{display:flex;flex-direction:column;gap:3px}
+.privacy-bottom strong{letter-spacing:.14em;font-size:13px}
+.privacy-bottom>div span{font-size:11px}
+.privacy-bottom>a{text-decoration:none;font-size:13px;font-weight:900;color:#087d86}
+.privacy-bottom>a:hover{text-decoration:underline}
+@media(max-width:950px){
+ .privacy-hero{grid-template-columns:minmax(0,1fr) 145px}
+ .privacy-hero__illustration{height:170px;transform:scale(.78)}
+ .privacy-layout{grid-template-columns:minmax(185px,210px) minmax(0,1fr)}
+}
+@media(max-width:680px){
+ .privacy-shell{padding:0 12px 23px}
+ .privacy-topbar{min-height:70px}
+ .privacy-identity__copy strong{font-size:21px}
+ .privacy-identity__copy small{font-size:10px}
+ .privacy-logos img{height:34px;width:34px}
+ .privacy-topnav{gap:4px}
+ .privacy-topnav a{font-size:11px;padding:8px}
+ .privacy-topnav>a:first-child{display:none}
+ .privacy-hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:30px 22px;border-radius:20px}
+ .privacy-hero__illustration{display:none}
+ .privacy-hero h1{font-size:clamp(43px,10vw,60px)}
+ .privacy-hero__quicklinks{margin-top:18px;gap:7px}
+ .privacy-hero__quicklinks a{padding:8px 11px;font-size:11px}
+ .privacy-layout{grid-template-columns:minmax(0,1fr);margin-top:15px;gap:15px}
+ .privacy-sidebar{position:static}
+ .privacy-toc{display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:5px;scrollbar-width:thin;padding:10px;border-radius:14px}
+ .privacy-toc__heading{display:none}
+ .privacy-toc a{white-space:nowrap;min-height:33px;padding:7px 9px;font-size:11px;background:#f2fafb;flex:none}
+ .privacy-toc .privacy-toc__return{margin:0;padding:7px 9px;border-top:0;border-radius:10px}
+ .privacy-content{gap:11px}
+ .privacy-card{padding:18px 16px}
+ .privacy-card__heading{gap:10px}
+ .privacy-card__number{width:37px;height:37px;font-size:22px}
+ .privacy-card>p{margin-left:0;font-size:13px}
+ .privacy-law{margin-left:0;padding:13px}
+ .privacy-bottom{flex-wrap:wrap;padding:24px 4px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .privacy-card,.privacy-toc a,.privacy-hero__quicklinks a{transition:none}
+ .privacy-card:hover,.privacy-hero__quicklinks a:hover{transform:none}
+}
