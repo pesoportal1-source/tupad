@@ -22,3 +22,32 @@
 .hero__quick-facts strong{color:#145d83}
 .hero__fact-divider{background:#69a6be}
 @media(max-width:760px){.hero{border:1px solid #b7deec;box-shadow:0 9px 26px #17466320}.hero__cta{border-radius:15px}.hero__eyebrow{font-size:10px}}
+
+/* v13: calmer homepage and flagship innovations spotlight */
+.hero__copy{max-width:850px}
+.hero__description{margin-top:clamp(8px,1.4vw,20px)}
+.hero__quick-facts{margin-top:clamp(18px,2.2vw,32px)}
+.hero__quick-facts>div{padding:11px 17px;background:#ffffff84;border:1px solid #ffffffc2;border-radius:14px;box-shadow:0 7px 18px #10496d14}
+.showcase__sticker{
+  top:2%;right:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  width:clamp(116px,10.7vw,165px);aspect-ratio:1;padding:12px 7px;
+  border:2px solid #fff;border-radius:24px;
+  background:linear-gradient(145deg,#fff7b4,#ffe36a);
+  color:#123d5b;box-shadow:0 13px 25px #143d5d30;
+  transform:rotate(8deg);font-family:Roboto,Arial,sans-serif;text-align:center;
+}
+.showcase__sticker strong{font-family:'Bebas Neue',Impact,sans-serif;font-size:clamp(38px,4vw,57px);font-weight:400;line-height:.85}
+.showcase__sticker span{font-family:Roboto,Arial,sans-serif;font-size:clamp(10px,1.05vw,15px);font-weight:900;line-height:1.07;letter-spacing:-.01em;color:#164d68}
+.showcase__caption{max-width:min(94%,410px);padding:10px 15px;white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+@media(max-width:760px){
+ .showcase__sticker{top:3%;right:1%;width:clamp(102px,24vw,126px);border-radius:17px}
+ .showcase__sticker strong{font-size:37px}
+ .showcase__sticker span{font-size:10px}
+ .showcase__caption{font-size:10px;width:max-content;max-width:95%}
+}
+@media(max-width:420px){
+ .showcase__sticker{width:106px;padding:9px 5px}
+ .showcase__sticker strong{font-size:37px}
+ .showcase__sticker span{font-size:10px}
+ .hero__quick-facts{justify-content:center}
+}
