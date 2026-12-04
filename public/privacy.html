@@ -1,12 +1,111 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#8bd0fa"><title>Applicant Data Privacy | Rosario PESO</title><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/base.css"><style>
-body{background:#e8f7ff;color:#18344b;font:16px/1.65 Roboto,Arial,sans-serif;margin:0}.privacy-page{max-width:960px;margin:0 auto;padding:clamp(18px,5vw,55px)}article{background:white;padding:clamp(20px,5vw,52px);border-radius:20px;border-top:10px solid #56bafa;box-shadow:0 15px 35px #00547d14}h1{font:clamp(36px,6vw,60px)/1 'Bebas Neue',Impact,sans-serif;margin:0 0 12px}h2{font:28px 'Bebas Neue',Impact,sans-serif;margin:25px 0 7px}p,li{margin:8px 0}a{color:#006a99}a:focus-visible{outline:3px solid #1c9ddd}strong{color:#102837}.privacy-back{display:inline-block;margin-bottom:15px}
-</style></head><body><main class="privacy-page"><a class="privacy-back" href="/programs">← Back to programs</a><article><h1>Applicant Data Privacy Notice</h1><p><strong>Rosario Public Employment Service Office (PESO)</strong> — TUPAD online registration.</p>
-<p><strong>For office review before public launch:</strong> The office must approve this notice, provide its official privacy contact, determine the applicable retention schedule, and verify legal requirements. This website does not substitute for the office's adopted privacy policy.</p>
-<h2>Information collected</h2><p>The PESO Information System form asks for names, date of birth, address, contact details, employment and educational history, government identification numbers, and your drawn signature. Some fields, such as religion, are sensitive and should be collected only when officially required.</p>
-<h2>Purpose</h2><p>To receive TUPAD-related registration details, allow authorized PESO personnel to review applications and potential duplicates, and prepare authorized employment-program records and reports. Submission alone does not mean acceptance or approval.</p>
-<h2>Where information is stored</h2><p>Completed applications and temporary drafts are encrypted before storage in the website's PostgreSQL database on Railway. A private Google Spreadsheet and Drive folder may also receive copies when the PESO office enables that integration. Authorized personnel may access application records through staff-only accounts.</p>
-<h2>Drafts and access</h2><p>Drafts are saved for up to seven days and accessed using a temporary secret held in the current browser tab. Do not share your device or keep an unlocked shared computer unattended. The downloaded submission acknowledgment is available to the applicant after successful submission and is not an application-tracking service.</p>
-<h2>Access, corrections and retention</h2><p>For requests to inspect or correct your submitted information, or for questions about how long it is kept, contact Rosario PESO through its verified official contact channels. The office must set its record-retention and secure deletion policies before the website accepts live applications.</p>
-<h2>Security limitations</h2><p>Security measures reduce risk but cannot guarantee that any internet service is immune to attack. The office should use HTTPS, restricted staff accounts, database backups, strong secret management and periodic security reviews.</p>
-<p><strong>Philippine Data Privacy Act of 2012 (Republic Act No. 10173):</strong> The office must review and approve how the website satisfies applicable privacy obligations.</p>
-</article></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b3754">
+  <meta name="description" content="Applicant data privacy information for the Rosario PESO TUPAD registration portal.">
+  <title>Applicant Data Privacy | Rosario PESO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/privacy.css?v=13">
+</head>
+<body class="privacy-page">
+  <div class="privacy-shell">
+    <header class="privacy-topbar">
+      <a class="privacy-identity" href="/" aria-label="Rosario PESO homepage">
+        <span class="privacy-logos">
+          <img src="/img/rosario-seal.png" width="45" height="45" alt="">
+          <img src="/img/peso-logo.png" width="45" height="45" alt="">
+        </span>
+        <span class="privacy-identity__copy"><strong>ROSARIO PESO</strong><small>TUPAD Applicant Portal</small></span>
+      </a>
+      <nav class="privacy-topnav" aria-label="Page navigation">
+        <a href="/">Home</a>
+        <a class="privacy-topnav__back" href="/programs"><span aria-hidden="true">←</span> Back to programs</a>
+      </nav>
+    </header>
+
+    <main id="privacy-main">
+      <section class="privacy-hero" aria-labelledby="privacy-title">
+        <div class="privacy-hero__content">
+          <span class="privacy-eyebrow"><span aria-hidden="true" class="privacy-eyebrow__dot"></span> ROSARIO PESO · YOUR INFORMATION</span>
+          <h1 id="privacy-title">Applicant <span>Data Privacy</span> Notice</h1>
+          <p class="privacy-hero__intro"><strong>Rosario Public Employment Service Office (PESO)</strong> — TUPAD online registration.</p>
+          <div class="privacy-hero__quicklinks">
+            <a href="#information-collected">What we collect <span aria-hidden="true">↓</span></a>
+            <a href="#storage">How it is stored <span aria-hidden="true">↓</span></a>
+            <a href="#access-and-retention">Your requests <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="privacy-hero__illustration" aria-hidden="true">
+          <div class="privacy-shield"><span class="privacy-shield__symbol">✓</span></div>
+          <span class="privacy-orbit privacy-orbit--one"></span><span class="privacy-orbit privacy-orbit--two"></span>
+        </div>
+      </section>
+
+      <div class="privacy-layout">
+        <aside class="privacy-sidebar" aria-label="Privacy notice sections">
+          <div class="privacy-toc">
+            <div class="privacy-toc__heading">ON THIS PAGE</div>
+            <a href="#notice-review"><span>01</span> Office review</a>
+            <a href="#information-collected"><span>02</span> Information collected</a>
+            <a href="#purpose"><span>03</span> Purpose</a>
+            <a href="#storage"><span>04</span> Storage</a>
+            <a href="#drafts"><span>05</span> Drafts &amp; access</a>
+            <a href="#access-and-retention"><span>06</span> Corrections &amp; retention</a>
+            <a href="#security"><span>07</span> Security &amp; law</a>
+            <a class="privacy-toc__return" href="/programs"><span aria-hidden="true">←</span> Return to programs</a>
+          </div>
+        </aside>
+
+        <div class="privacy-content">
+          <section class="privacy-alert" id="notice-review" aria-labelledby="notice-review-title">
+            <div class="privacy-alert__icon" aria-hidden="true">!</div>
+            <div>
+              <span class="privacy-alert__label">IMPORTANT NOTICE</span>
+              <h2 id="notice-review-title">For office review before public launch</h2>
+              <p><strong>For office review before public launch:</strong> The office must approve this notice, provide its official privacy contact, determine the applicable retention schedule, and verify legal requirements. This website does not substitute for the office's adopted privacy policy.</p>
+            </div>
+          </section>
+
+          <article class="privacy-card" id="information-collected">
+            <div class="privacy-card__heading"><span class="privacy-card__number">01</span><div><span class="privacy-card__kicker">WHAT YOU PROVIDE</span><h2>Information collected</h2></div></div>
+            <p>The PESO Information System form asks for names, date of birth, address, contact details, employment and educational history, government identification numbers, and your drawn signature. Some fields, such as religion, are sensitive and should be collected only when officially required.</p>
+          </article>
+
+          <article class="privacy-card" id="purpose">
+            <div class="privacy-card__heading"><span class="privacy-card__number">02</span><div><span class="privacy-card__kicker">WHY IT IS NEEDED</span><h2>Purpose</h2></div></div>
+            <p>To receive TUPAD-related registration details, allow authorized PESO personnel to review applications and potential duplicates, and prepare authorized employment-program records and reports. Submission alone does not mean acceptance or approval.</p>
+          </article>
+
+          <article class="privacy-card" id="storage">
+            <div class="privacy-card__heading"><span class="privacy-card__number">03</span><div><span class="privacy-card__kicker">DATA HANDLING</span><h2>Where information is stored</h2></div></div>
+            <p>Completed applications and temporary drafts are encrypted before storage in the website's PostgreSQL database on Railway. A private Google Spreadsheet and Drive folder may also receive copies when the PESO office enables that integration. Authorized personnel may access application records through staff-only accounts.</p>
+          </article>
+
+          <article class="privacy-card" id="drafts">
+            <div class="privacy-card__heading"><span class="privacy-card__number">04</span><div><span class="privacy-card__kicker">WHILE YOU APPLY</span><h2>Drafts and access</h2></div></div>
+            <p>Drafts are saved for up to seven days and accessed using a temporary secret held in the current browser tab. Do not share your device or keep an unlocked shared computer unattended. The downloaded submission acknowledgment is available to the applicant after successful submission and is not an application-tracking service.</p>
+          </article>
+
+          <article class="privacy-card" id="access-and-retention">
+            <div class="privacy-card__heading"><span class="privacy-card__number">05</span><div><span class="privacy-card__kicker">REQUESTS &amp; RESPONSIBILITIES</span><h2>Access, corrections and retention</h2></div></div>
+            <p>For requests to inspect or correct your submitted information, or for questions about how long it is kept, contact Rosario PESO through its verified official contact channels. The office must set its record-retention and secure deletion policies before the website accepts live applications.</p>
+          </article>
+
+          <article class="privacy-card" id="security">
+            <div class="privacy-card__heading"><span class="privacy-card__number">06</span><div><span class="privacy-card__kicker">SECURITY &amp; LEGAL CONTEXT</span><h2>Security limitations</h2></div></div>
+            <p>Security measures reduce risk but cannot guarantee that any internet service is immune to attack. The office should use HTTPS, restricted staff accounts, database backups, strong secret management and periodic security reviews.</p>
+            <div class="privacy-law"><span class="privacy-law__mark" aria-hidden="true">§</span><p><strong>Philippine Data Privacy Act of 2012 (Republic Act No. 10173):</strong> The office must review and approve how the website satisfies applicable privacy obligations.</p></div>
+          </article>
+        </div>
+      </div>
+      <div class="privacy-bottom"><div><strong>ROSARIO PESO</strong><span>TUPAD Applicant Portal · Rosario, La Union</span></div><a href="/programs">Return to program selection <span aria-hidden="true">→</span></a></div>
+    </main>
+  </div>
+</body>
+</html>
